@@ -341,7 +341,8 @@
       margin: 24px 0 32px;
     }
 
-    figure.shot img {
+    figure.shot img,
+    figure.shot video {
       display: block;
       width: 100%;
       height: auto;
@@ -351,7 +352,8 @@
     }
 
     @media (prefers-color-scheme: dark) {
-      figure.shot img {
+      figure.shot img,
+      figure.shot video {
         box-shadow: 0 4px 22px rgba(0, 0, 0, 0.35);
       }
     }
@@ -678,6 +680,7 @@
         <span class="brand-title">Klipboard</span>
       </a>
       <nav class="nav-links">
+        <a href="#demo">Demo</a>
         <a href="#features">Features</a>
         <a href="#shortcuts">Shortcuts</a>
         <a href="#install">Install</a>
@@ -715,6 +718,16 @@
             <figcaption>Press Option-V anywhere to open the panel and paste directly into the active app.</figcaption>
           </figure>
         </div>
+      </section>
+
+      <section id="demo">
+        <h2>See how it works</h2>
+        <figure class="shot">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="demo-poster.jpg" src="demo.mp4" aria-label="Animated demo of Klipboard. Everything it shows is also described under Features and Keyboard shortcuts.">
+            <a href="demo.mp4">Watch the demo video</a>
+          </video>
+          <figcaption>A 90-second animated demo, with captions and no sound.</figcaption>
+        </figure>
       </section>
 
       <section id="features">
