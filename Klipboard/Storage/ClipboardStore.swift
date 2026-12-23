@@ -10,6 +10,8 @@ final class ClipboardStore {
     private let storageURL: URL
     private let imagesFolder: URL
     private let filesFolder: URL
+    /// History that couldn't be read at launch, if any. It was moved here instead of being overwritten.
+    private(set) var damagedFile: URL?
 
     var currentImagesFolder: URL { imagesFolder }
     var currentFilesFolder: URL { filesFolder }
@@ -33,15 +35,17 @@ final class ClipboardStore {
             try? FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
         }
 
-        if !inMemory,
-           let data = try? Data(contentsOf: storageURL),
-           let decoded = try? JSONDecoder().decode([ClipItem].self, from: data) {
+        guard !inMemory else { return }
+        let loaded = SafeJSON.load([ClipItem].self, from: storageURL)
+        damagedFile = loaded.damagedFile
+        if let decoded = loaded.value {
             self.items = decoded
             // Migrate images stored inline by older versions out of the JSON.
             let inlineImages = decoded.filter { $0.type == .image && $0.data != nil }
             inlineImages.forEach(offloadImage)
             if !inlineImages.isEmpty { save() }
-            removeOrphanedImages()
+            // Damaged history still refers to its images and files; keep them so it can be recovered.
+            if !SafeJSON.hasDamagedCopy(of: storageURL) { removeOrphanedImages() }
         }
     }
 
@@ -51,6 +55,7 @@ final class ClipboardStore {
             existing.createdAt = Date()
             existing.sourceApp = item.sourceApp ?? existing.sourceApp
             existing.sourceBundleID = item.sourceBundleID ?? existing.sourceBundleID
+            existing.html = item.html ?? existing.html
 
             if item !== existing {
                 var orphanImages: [String] = []
@@ -93,9 +98,15 @@ final class ClipboardStore {
         save()
     }
 
+    /// Takes the item out of history but keeps its stored files, so it can be restored
+    /// until `removeStoredFiles(of:)` is called.
     func delete(_ item: ClipItem) {
         items.removeAll { $0.id == item.id }
-        removeStoredFiles(of: [item])
+        save()
+    }
+
+    func restore(_ item: ClipItem) {
+        items.append(item)
         save()
     }
 
@@ -133,6 +144,12 @@ final class ClipboardStore {
         ioQueue.async {
             try? encoded.write(to: url, options: .atomic)
         }
+    }
+
+    /// Blocks until queued file work is done.
+    func waitForDisk() {
+        fileCopyQueue.sync {}
+        ioQueue.sync {}
     }
 
     func fetchAll() -> [ClipItem] {
@@ -240,7 +257,7 @@ final class ClipboardStore {
         return true
     }
 
-    private func removeStoredFiles(of removed: [ClipItem]) {
+    func removeStoredFiles(of removed: [ClipItem]) {
         let images = removed.compactMap(\.imageFile)
         let folders = removed.compactMap(\.savedFilesFolder)
         removeStoredFilesByNames(images: images, folders: folders)

@@ -87,7 +87,22 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
                     showWelcomeWindow(reason: reason)
                 }
             }
+            // After launch finishes: a modal alert here would hold it up.
+            DispatchQueue.main.async { self.reportDamagedFiles() }
         }
+    }
+
+    private func reportDamagedFiles() {
+        let files = [store.damagedFile, snippets.damagedFile].compactMap { $0 }
+        guard !files.isEmpty else { return }
+        let alert = NSAlert()
+        alert.messageText = "Some of your saved clipboard data couldn't be read"
+        alert.informativeText = "Klipboard started without it. The damaged file and your saved images were kept in case they can be recovered."
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Show in Finder")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertSecondButtonReturn else { return }
+        NSWorkspace.shared.activateFileViewerSelecting(files)
     }
 
     private func startHotkeys() {
@@ -336,6 +351,7 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
             panel = FloatingPanel(content: ClipboardPanelView(viewModel: viewModel, dismiss: { [weak self] in
                 self?.panel?.dismiss()
             }))
+            panel?.onDismiss = { [weak self] in self?.viewModel.finishDelete() }
             installPanelKeyMonitor()
         }
         viewModel.selectedIndex = 0
@@ -343,7 +359,7 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
     }
 
     /// Keys the search field would otherwise swallow: Return (± plain-text modifier),
-    /// quick paste digits, ⌘←/⌘→ for filters.
+    /// quick paste digits, ⌘←/⌘→ for filters, ⌘⌫ delete, ⌘Z undo delete, ⌘C copy.
     private func installPanelKeyMonitor() {
         panelKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, let panel = self.panel, event.window === panel else { return event }
@@ -368,8 +384,25 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
             let step = event.keyCode == UInt16(kVK_LeftArrow) ? -1 : 1
             viewModel.filter = all[(index + step + all.count) % all.count]
             return true
+        case kVK_Delete where flags == .command:
+            // Only the last delete can be undone, so holding the key must not run down the list.
+            if !event.isARepeat, let entry = viewModel.selectedEntry { viewModel.delete(entry) }
+            return true
         default:
             break
+        }
+
+        if flags == .command {
+            // `characters` stays Latin while ⌘ is held, whatever the keyboard layout.
+            switch event.characters?.lowercased() {
+            case "z":
+                return viewModel.undoDelete()
+            case "c" where !Self.hasSelectedText(panel.firstResponder):
+                if let entry = viewModel.selectedEntry { viewModel.copy(entry, dismiss: dismiss) }
+                return true
+            default:
+                break
+            }
         }
 
         if let digit = Self.digitKeyCodes.firstIndex(of: event.keyCode),
@@ -380,6 +413,18 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
             return true
         }
         return false
+    }
+
+    /// Whether ⌘C should copy text selected in the search field or preview instead of the item.
+    static func hasSelectedText(_ responder: NSResponder?) -> Bool {
+        if let editor = responder as? NSTextView { return editor.selectedRange().length > 0 }
+        // SwiftUI's selectable text claims a selection after any click, so ask for the text itself.
+        guard let source = responder?.validRequestor(forSendType: .string, returnType: nil) as? NSServicesMenuRequestor
+        else { return false }
+        let scratch = NSPasteboard.withUniqueName()
+        defer { scratch.releaseGlobally() }
+        guard source.writeSelection?(to: scratch, types: [.string]) == true else { return false }
+        return scratch.string(forType: .string)?.isEmpty == false
     }
 
     @discardableResult

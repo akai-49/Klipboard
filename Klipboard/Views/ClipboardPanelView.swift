@@ -77,14 +77,6 @@ struct ClipboardPanelView: View {
             viewModel.selectedIndex = max(viewModel.selectedIndex - 1, 0)
             return .handled
         }
-        .onKeyPress(.deleteForward) { deleteSelected(); return .handled }
-        .onKeyPress(keys: [.delete]) { keyPress in
-            if keyPress.modifiers.contains(.command) || viewModel.searchText.isEmpty {
-                deleteSelected()
-                return .handled
-            }
-            return .ignored
-        }
         .onChange(of: viewModel.searchText) { viewModel.selectedIndex = 0 }
         .onChange(of: viewModel.filter) { viewModel.selectedIndex = 0 }
     }
@@ -155,10 +147,14 @@ struct ClipboardPanelView: View {
     @ViewBuilder
     private func contextMenu(for entry: PanelEntry) -> some View {
         Button("Paste") { viewModel.paste(entry, plainText: false, dismiss: dismiss) }
+        Button("Copy") { viewModel.copy(entry, dismiss: dismiss) }
         switch entry {
         case .clip(let item):
             if item.type.hasPlainText {
                 Button("Paste as Plain Text") { viewModel.paste(entry, plainText: true, dismiss: dismiss) }
+            }
+            if let text = item.imageText, !text.isEmpty {
+                Button("Copy Text from Image") { viewModel.copyImageText(of: item, dismiss: dismiss) }
             }
             Button(item.isPinned ? "Unpin" : "Pin") { viewModel.togglePin(item) }
             Button(item.isFavorite ? "Unfavorite" : "Favorite") { viewModel.toggleFavorite(item) }
@@ -191,12 +187,6 @@ struct ClipboardPanelView: View {
         guard hovering, location != Self.lastHoverLocation else { return }
         Self.lastHoverLocation = location
         viewModel.selectedIndex = index
-    }
-
-    private func deleteSelected() {
-        if let entry = viewModel.selectedEntry {
-            viewModel.delete(entry)
-        }
     }
 
     private func promptRename(for item: ClipItem) {

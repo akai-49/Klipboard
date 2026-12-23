@@ -59,6 +59,9 @@ final class ClipboardViewModel: ObservableObject {
     private let store: ClipboardStore
     private let monitor = PasteboardMonitor()
     private let screenshots = ScreenshotWatcher()
+    private let imageText: ImageTextScanner
+    /// The last delete, until it is undone or made final.
+    private var pendingDelete: (id: UUID, undo: () -> Void, finish: () -> Void)?
     private var cancellables = Set<AnyCancellable>()
     private var retentionTimer: Timer?
 
@@ -75,6 +78,7 @@ final class ClipboardViewModel: ObservableObject {
     init(store: ClipboardStore, snippets: SnippetStore, startMonitoring: Bool? = nil) {
         self.store = store
         self.snippets = snippets
+        imageText = ImageTextScanner(store: store)
         snippets.$snippets
             .sink { [weak self] list in self?.updateEntries(snippets: list) }
             .store(in: &cancellables)
@@ -91,6 +95,7 @@ final class ClipboardViewModel: ObservableObject {
                 self?.capture(item)
             }
             applyScreenshotSetting()
+            applyImageTextSetting()
             retentionTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.applyRetention() }
             }
@@ -108,6 +113,7 @@ final class ClipboardViewModel: ObservableObject {
                 $0.previewText.lowercased().contains(query) ||
                 ($0.customName?.lowercased().contains(query) ?? false) ||
                 ($0.note?.lowercased().contains(query) ?? false) ||
+                ($0.imageText?.lowercased().contains(query) ?? false) ||
                 ($0.sourceApp?.lowercased().contains(query) ?? false)
             }
         }
@@ -129,11 +135,17 @@ final class ClipboardViewModel: ObservableObject {
         applyRetention()
         monitor.applyInterval()
         applyScreenshotSetting()
+        applyImageTextSetting()
         items = store.fetchAll()
     }
 
     private func applyScreenshotSetting() {
         if !Self.isRunningTests, Prefs.saveScreenshots { screenshots.start() } else { screenshots.stop() }
+    }
+
+    private func applyImageTextSetting() {
+        guard !Self.isRunningTests else { return }
+        if Prefs.searchImageText { imageText.scan() } else { imageText.forget() }
     }
 
     private func applyRetention() {
@@ -151,16 +163,39 @@ final class ClipboardViewModel: ObservableObject {
         }
         store.insert(item)
         items = store.fetchAll()
+        if item.type == .image { applyImageTextSetting() }
     }
 
+    /// Deletes the entry; `undoDelete()` brings it back until the next delete or `finishDelete()`.
     func delete(_ entry: PanelEntry) {
+        finishDelete()
         switch entry {
         case .clip(let item):
             store.delete(item)
             items = store.fetchAll()
+            pendingDelete = (item.id, { [store] in store.restore(item) }, { [store] in store.removeStoredFiles(of: [item]) })
         case .snippet(let snippet):
+            guard let index = snippets.snippets.firstIndex(where: { $0.id == snippet.id }) else { return }
             snippets.delete(id: snippet.id)
+            pendingDelete = (snippet.id, { [snippets] in snippets.restore(snippet, at: index) }, {})
         }
+    }
+
+    /// Returns false when there is nothing to undo.
+    @discardableResult
+    func undoDelete() -> Bool {
+        guard let restored = pendingDelete else { return false }
+        pendingDelete = nil
+        restored.undo()
+        items = store.fetchAll()
+        selectedIndex = entries.firstIndex { $0.id == restored.id } ?? selectedIndex
+        return true
+    }
+
+    /// Makes the last delete permanent.
+    func finishDelete() {
+        pendingDelete?.finish()
+        pendingDelete = nil
     }
 
     func clearHistory(keepPinnedAndFavorites: Bool) {
@@ -200,13 +235,7 @@ final class ClipboardViewModel: ObservableObject {
 
     /// Writes the entry to the pasteboard and pastes it into the previously frontmost app.
     func paste(_ entry: PanelEntry, plainText: Bool, dismiss: () -> Void) {
-        monitor.ignoreNextChange = true
-        switch entry {
-        case .clip(let item):
-            PasteboardWriter.write(item, plainText: plainText || Prefs.alwaysPlainText)
-        case .snippet(let snippet):
-            PasteboardWriter.writeString(snippet.text)
-        }
+        write(entry, plainText: plainText)
         dismiss()
         // Without permission the item stays on the pasteboard; show the permissions window instead of failing silently.
         guard !WelcomeLogic.shouldPromptOnPaste(isAccessibilityTrusted: PasteboardWriter.isAccessibilityTrusted) else {
@@ -215,6 +244,32 @@ final class ClipboardViewModel: ObservableObject {
         }
         let target = onRestoreFocus?()
         PasteboardWriter.paste(into: target)
+    }
+
+    /// Puts the entry on the pasteboard and closes the panel, leaving the pasting to the user.
+    func copy(_ entry: PanelEntry, to pasteboard: NSPasteboard = .general, dismiss: () -> Void) {
+        write(entry, plainText: false, to: pasteboard)
+        dismiss()
+        _ = onRestoreFocus?()
+    }
+
+    /// Copies the text that was read from an image.
+    func copyImageText(of item: ClipItem, dismiss: () -> Void) {
+        guard let text = item.imageText, !text.isEmpty else { return }
+        monitor.ignoreNextChange = true
+        PasteboardWriter.writeString(text)
+        dismiss()
+        _ = onRestoreFocus?()
+    }
+
+    private func write(_ entry: PanelEntry, plainText: Bool, to pasteboard: NSPasteboard = .general) {
+        monitor.ignoreNextChange = true
+        switch entry {
+        case .clip(let item):
+            PasteboardWriter.write(item, plainText: plainText || Prefs.alwaysPlainText, to: pasteboard)
+        case .snippet(let snippet):
+            PasteboardWriter.writeString(snippet.text, to: pasteboard)
+        }
     }
 
     // MARK: Paste stack

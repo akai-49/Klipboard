@@ -41,6 +41,7 @@ private struct GeneralSettings: View {
     @AppStorage(Prefs.Key.plainTextModifier) private var plainTextModifier = ModifierChoice.shift.rawValue
     @AppStorage(Prefs.Key.quickPasteModifier) private var quickPasteModifier = ModifierChoice.command.rawValue
     @AppStorage(Prefs.Key.saveScreenshots) private var saveScreenshots = true
+    @AppStorage(Prefs.Key.searchImageText) private var searchImageText = true
     @AppStorage(Prefs.Key.keepFileCopies) private var keepFileCopies = true
     @AppStorage(Prefs.Key.maxFileCopyMB) private var maxFileCopyMB = Prefs.Default.maxFileCopyMB
 
@@ -88,6 +89,9 @@ private struct GeneralSettings: View {
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Save screenshots to history", isOn: $saveScreenshots)
                 Text("Screenshots saved as files (⌘⇧3, ⌘⇧4, ⌘⇧5) are added to Klipboard. Screenshots copied to the clipboard are always saved.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Toggle("Search text in images", isOn: $searchImageText)
+                Text("Text in images is read on this Mac and saved with your history. Turning this off removes it.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 

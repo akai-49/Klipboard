@@ -17,6 +17,7 @@ enum Prefs {
         static let quickPasteModifier = "quickPasteModifier"
         static let isPaused = "isPaused"
         static let saveScreenshots = "saveScreenshots"
+        static let searchImageText = "searchImageText"
         static let keepFileCopies = "keepFileCopies"
         static let maxFileCopyMB = "maxFileCopyMB"
         static let panelWidth = "panelWidth"
@@ -30,7 +31,7 @@ enum Prefs {
         static let retentionDays = 0
         static let pollInterval = 0.75
         static let maxTextLength = 100_000
-        static let maxImageDimension = 1920
+        static let maxImageDimension = 7680
         static let maxItemMB = 15
         static let maxFileCopyMB = 100
         static let panelWidth: Double = 860
@@ -55,6 +56,7 @@ enum Prefs {
             Key.quickPasteModifier: ModifierChoice.command.rawValue,
             Key.isPaused: false,
             Key.saveScreenshots: true,
+            Key.searchImageText: true,
             Key.keepFileCopies: true,
             Key.maxFileCopyMB: Default.maxFileCopyMB,
             Key.panelWidth: Default.panelWidth,
@@ -90,6 +92,7 @@ enum Prefs {
     static var keepFileCopies: Bool { defaults.bool(forKey: Key.keepFileCopies) }
     static var maxFileCopyBytes: Int { max(0, defaults.integer(forKey: Key.maxFileCopyMB)) * 1024 * 1024 }
     static var saveScreenshots: Bool { defaults.bool(forKey: Key.saveScreenshots) }
+    static var searchImageText: Bool { defaults.bool(forKey: Key.searchImageText) }
     static var panelWidth: CGFloat {
         get {
             let val = defaults.double(forKey: Key.panelWidth)

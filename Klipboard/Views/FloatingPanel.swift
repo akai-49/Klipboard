@@ -5,6 +5,7 @@ import SwiftUI
 /// focus from other apps until shown, closes on Esc/resign, user-resizable.
 final class FloatingPanel: NSPanel, NSWindowDelegate {
     private var isShowing = false
+    var onDismiss: (() -> Void)?
 
     init(content: some View) {
         let initialWidth = max(PanelLayout.minWidth, Prefs.panelWidth)
@@ -132,5 +133,6 @@ final class FloatingPanel: NSPanel, NSWindowDelegate {
         isShowing = false
         makeFirstResponder(nil)
         orderOut(nil)
+        onDismiss?()
     }
 }

@@ -17,6 +17,10 @@ final class ClipItem: Identifiable, Codable, Equatable {
     var text: String?
     /// Raw payload for rtf/color, and for images until the store offloads them to disk.
     var data: Data?
+    /// Web formatting (public.html) copied along with rich text.
+    var html: Data?
+    /// Text read from an image; nil until it has been scanned, "" when none was found.
+    var imageText: String?
     /// File name under `imagesFolder` once image bytes are offloaded (keeps RAM and JSON small).
     var imageFile: String?
     /// Byte count of the image payload for cheap comparison without reading disk.
@@ -66,6 +70,7 @@ final class ClipItem: Identifiable, Codable, Equatable {
         type: ClipboardType,
         text: String? = nil,
         data: Data? = nil,
+        html: Data? = nil,
         fileURLString: String? = nil,
         fileURLStrings: [String]? = nil,
         sourceApp: String? = nil,
@@ -84,6 +89,7 @@ final class ClipItem: Identifiable, Codable, Equatable {
         self.note = note
         self.text = text
         self.data = data
+        self.html = html
         if let data {
             self.imageByteCount = data.count
             if type == .image {
@@ -150,6 +156,9 @@ final class ClipItem: Identifiable, Codable, Equatable {
         case .rtf:
             if let d1 = data, let d2 = other.data {
                 return d1 == d2
+            }
+            if let h1 = html, let h2 = other.html {
+                return h1 == h2
             }
             return text != nil && text == other.text
         case .image:

@@ -66,18 +66,8 @@ struct PreviewPane: View {
                 Button("Open Link") { NSWorkspace.shared.open(url) }
             }
         case .image:
-            if let data = item.payload, let image = NSImage(data: data) {
-                Image(nsImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                if let rep = image.representations.first {
-                    Text("\(rep.pixelsWide) × \(rep.pixelsHigh) px")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            } else {
-                missing("Image is no longer available")
-            }
+            ClipImagePreview(item: item) { missing("Image is no longer available") }
+                .id(item.id)
         case .file:
             let urls = item.pasteableFileURLs()
             if let url = urls.first {

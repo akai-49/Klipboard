@@ -16,13 +16,18 @@ enum PasteboardWriter {
             if let data = item.payload {
                 pasteboard.setData(data, forType: .rtf)
             }
+            if let html = item.html {
+                pasteboard.setData(html, forType: .html)
+            }
             if let text = item.text {
                 pasteboard.setString(text, forType: .string)
             }
         case .image:
             if let data = item.payload {
                 if let bitmap = NSBitmapImageRep(data: data) {
-                    if let pngData = bitmap.representation(using: .png, properties: [:]) {
+                    // Only images saved by old versions can be something other than PNG.
+                    let isPNG = data.starts(with: [0x89, 0x50, 0x4E, 0x47])
+                    if let pngData = isPNG ? data : bitmap.representation(using: .png, properties: [:]) {
                         pasteboard.setData(pngData, forType: .png)
                     }
                     if let tiffData = bitmap.tiffRepresentation {

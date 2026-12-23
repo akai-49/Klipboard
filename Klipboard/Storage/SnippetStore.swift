@@ -8,6 +8,8 @@ final class SnippetStore: ObservableObject {
 
     /// nil keeps snippets in memory only (tests).
     private let fileURL: URL?
+    /// Snippets that couldn't be read at launch, if any. They were moved here instead of being overwritten.
+    private(set) var damagedFile: URL?
 
     nonisolated static let defaultURL = ClipItem.imagesFolder
         .deletingLastPathComponent()
@@ -15,10 +17,10 @@ final class SnippetStore: ObservableObject {
 
     init(fileURL: URL? = SnippetStore.defaultURL) {
         self.fileURL = fileURL
-        if let fileURL,
-           let data = try? Data(contentsOf: fileURL),
-           let decoded = try? JSONDecoder().decode([Snippet].self, from: data) {
-            snippets = decoded
+        if let fileURL {
+            let loaded = SafeJSON.load([Snippet].self, from: fileURL)
+            damagedFile = loaded.damagedFile
+            snippets = loaded.value ?? []
         }
     }
 
@@ -31,6 +33,11 @@ final class SnippetStore: ObservableObject {
 
     func delete(id: Snippet.ID) {
         snippets.removeAll { $0.id == id }
+    }
+
+    /// Puts a deleted snippet back where it was, or at the end if the list got shorter.
+    func restore(_ snippet: Snippet, at index: Int) {
+        snippets.insert(snippet, at: min(index, snippets.count))
     }
 
     /// Merges imported snippets without creating duplicates for already-existing IDs.
