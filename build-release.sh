@@ -196,10 +196,6 @@ else
   python3 scripts/build_dmg.py "${APP_BUNDLE}" "${DMG_PATH}" "${APP_NAME}"
 fi
 
-if [ -d "docs" ]; then
-  cp -f "${DMG_PATH}" "docs/${APP_NAME}.dmg"
-fi
-
 echo "==> Done!"
 echo "    App: ${APP_BUNDLE}"
 echo "    DMG: ${DMG_PATH}"
