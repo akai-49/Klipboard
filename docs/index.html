@@ -682,7 +682,7 @@
         <a href="#shortcuts">Shortcuts</a>
         <a href="#install">Install</a>
         <a href="https://github.com/akai-49/Klipboard">GitHub</a>
-        <a href="Klipboard.dmg" class="nav-download" download>Download</a>
+        <a href="https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg" class="nav-download" download>Download</a>
       </nav>
     </div>
   </header>
@@ -697,7 +697,7 @@
           </p>
 
           <div class="hero-actions">
-            <a href="Klipboard.dmg" class="btn-download" download>Download Klipboard.dmg</a>
+            <a href="https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg" class="btn-download" download>Download Klipboard.dmg</a>
             <span class="hero-secondary-text">or install via Homebrew</span>
           </div>
 
@@ -726,9 +726,11 @@
             <ul>
               <li><strong>Open from anywhere</strong>: Press <kbd>⌥V</kbd> (or your custom shortcut). Klipboard pastes the chosen item straight into whatever app you were using.</li>
               <li><strong>Search as you type</strong>: Filter through text contents, file names, custom labels, notes, and the application you copied from.</li>
+              <li><strong>Search text in images</strong>: Find a screenshot by the words in it, or right-click to copy the text out. It is read on your Mac and can be turned off in Settings.</li>
               <li><strong>Type filters</strong>: Switch between All, Text, Links, Images, Files, Colors, and Snippets using the filter chips or with <kbd>⌘←</kbd> and <kbd>⌘→</kbd>.</li>
               <li><strong>Quick paste</strong>: Press <kbd>⌘1</kbd>-<kbd>⌘9</kbd> to paste one of the first nine items directly without navigating.</li>
               <li><strong>Paste plain text</strong>: Hold Shift when pasting (<kbd>⇧↩</kbd> or <kbd>⇧</kbd>-click) to strip styling, or turn on plain text pasting by default in Settings.</li>
+              <li><strong>Copy without pasting</strong>: Press <kbd>⌘C</kbd> to put an item on the clipboard and paste it yourself later.</li>
               <li><strong>Instant previews</strong>: Side-by-side preview is always visible and updates immediately as you select or hover items. Inspect complete text, full images, Quick Look documents, hex and RGB color codes, and notes.</li>
               <li><strong>Resizable window</strong>: Drag any edge to resize the panel. Klipboard preserves your chosen window dimensions across launches.</li>
             </ul>
@@ -738,6 +740,7 @@
             <h3>What it keeps</h3>
             <ul>
               <li><strong>All clip types</strong>: Remembers plain text, rich text, links, images, colors, and files. Multiple files copied together are kept as a single history item.</li>
+              <li><strong>Original quality</strong>: Text from web pages keeps its links and formatting, and large screenshots stay sharp.</li>
               <li><strong>Automatic screenshots</strong>: Screenshots saved to files (<kbd>⌘⇧3</kbd>, <kbd>⌘⇧4</kbd>, <kbd>⌘⇧5</kbd>) appear in your clipboard automatically, ready to paste. Can be turned off in Settings.</li>
               <li><strong>Move to top on copy</strong>: Copying an item already in your history moves it back to the top instead of creating a duplicate.</li>
               <li><strong>Copied files stay working</strong>: Klipboard keeps a local copy up to a size you specify, so files still paste even if the original file is moved or deleted. On APFS volumes, this takes no additional disk space.</li>
@@ -755,6 +758,7 @@
               <li><strong>Pause Klipboard</strong>: Pause tracking from the menu bar or a recorded shortcut. Anything copied while paused is never saved.</li>
               <li><strong>Ignore apps</strong>: Exclude specific applications from ever saving clipboard items.</li>
               <li><strong>History limits and auto-delete</strong>: Set any clip limit or keep it unlimited. Old items can be deleted automatically after 1, 7, 30, or a custom number of days.</li>
+              <li><strong>Undo a delete</strong>: Press <kbd>⌘Z</kbd> to bring back the last item you deleted, until you close the panel.</li>
               <li><strong>Clear history</strong>: Clear your history from the menu bar anytime, with an option to keep your pinned and favorite items intact.</li>
               <li><strong>Backup and restore</strong>: Export history, snippets, and cached files into a single <kbd>.klipboard</kbd> archive, or import one from Settings.</li>
               <li><strong>Offline by design</strong>: No network requests, accounts, or telemetry. All data stays locally on your Mac in <code>~/Library/Application Support/Klipboard/</code>.</li>
@@ -780,7 +784,7 @@
                 <tbody>
                   <tr>
                     <td class="col-tab">General</td>
-                    <td>History size limit, auto-delete duration, screenshot capture, file cache limits, plain text defaults, quick paste modifier keys, automatic Sparkle updates, backup import and export, and permissions check.</td>
+                    <td>History size limit, auto-delete duration, screenshot capture, text search in images, file cache limits, plain text defaults, quick paste modifier keys, automatic Sparkle updates, backup import and export, and permissions check.</td>
                   </tr>
                   <tr>
                     <td class="col-tab">Shortcuts</td>
@@ -861,8 +865,16 @@
                 <td>Switch filter category</td>
               </tr>
               <tr>
+                <td class="col-key"><kbd>⌘C</kbd></td>
+                <td>Copy selected item without pasting</td>
+              </tr>
+              <tr>
                 <td class="col-key"><kbd>⌘⌫</kbd></td>
                 <td>Delete selected item</td>
+              </tr>
+              <tr>
+                <td class="col-key"><kbd>⌘Z</kbd></td>
+                <td>Undo the last delete</td>
               </tr>
               <tr>
                 <td class="col-key"><kbd>Esc</kbd></td>
@@ -870,7 +882,7 @@
               </tr>
               <tr>
                 <td class="col-key">Right-click</td>
-                <td>Context menu: paste plain text, pin, favorite, rename, edit note, save as snippet, reveal in Finder, delete</td>
+                <td>Context menu: copy, paste plain text, copy text from an image, pin, favorite, rename, edit note, save as snippet, reveal in Finder, delete</td>
               </tr>
             </tbody>
           </table>
@@ -904,7 +916,7 @@
         <div class="install-direct-section">
           <h3>Direct download</h3>
           <p>
-            Download <a href="Klipboard.dmg" download>Klipboard.dmg</a> (or visit <a href="https://github.com/akai-49/Klipboard/releases/latest">GitHub Releases</a>). Open the disk image and drag Klipboard to your Applications folder.
+            Download <a href="https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg" download>Klipboard.dmg</a> (or visit <a href="https://github.com/akai-49/Klipboard/releases/latest">GitHub Releases</a>). Open the disk image and drag Klipboard to your Applications folder.
           </p>
 
           <div class="note-box">
