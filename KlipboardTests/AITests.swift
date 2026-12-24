@@ -48,6 +48,12 @@ final class AITests: XCTestCase {
         XCTAssertEqual(ai.state, .working)
     }
 
+    func testSourceLanguageIsGuessedOnlyWhenLikely() {
+        XCTAssertEqual(TranslationLanguages.source(of: "Good morning")?.languageCode, .english)
+        XCTAssertEqual(TranslationLanguages.source(of: "Merci beaucoup")?.languageCode, .french)
+        XCTAssertNil(TranslationLanguages.source(of: "NW-2291"), "macOS asks the user instead")
+    }
+
     func testOnlyTextCanBeUsed() {
         let image = ClipItem(type: .image)
         XCTAssertNil(PanelEntry.clip(image).text)

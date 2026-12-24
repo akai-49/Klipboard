@@ -103,7 +103,7 @@ private struct TranslationRunner: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(macOS 15.0, *), case .translate(let language) = request.action {
-            content.translationTask(source: nil, target: language) { session in
+            content.translationTask(source: TranslationLanguages.source(of: request.text), target: language) { session in
                 do {
                     let answer = try await session.translate(request.text)
                     ai.finish(request, with: .done(answer.targetText))
