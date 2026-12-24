@@ -16,6 +16,7 @@ enum KlipboardApp {
 
     static func main() {
         Prefs.registerDefaults()
+        if ImageTextReader.runAsHelper() { return }
 
         if isRunningTests {
             let app = NSApplication.shared

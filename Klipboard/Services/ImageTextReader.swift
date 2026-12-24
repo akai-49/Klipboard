@@ -2,7 +2,37 @@ import Foundation
 import Vision
 
 /// Reads text in images on this Mac; nothing is sent anywhere.
+///
+/// Vision keeps about 50 MB of models loaded until the process quits, so saved images are
+/// read by a second copy of the app that exits as soon as it has printed the text.
 enum ImageTextReader {
+    static let helperArgument = "--read-image-text"
+
+    /// Text in the image at `file`, read by a helper process. Throws if the helper can't start.
+    static func textUsingHelper(inFile file: URL, helper: URL? = Bundle.main.executableURL) throws -> String {
+        guard let helper else { throw CocoaError(.fileNoSuchFile) }
+        let output = Pipe()
+        let process = Process()
+        process.executableURL = helper
+        process.arguments = [helperArgument, file.path]
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        process.qualityOfService = .utility
+        try process.run()
+        let text = try output.fileHandleForReading.readToEnd() ?? Data()
+        process.waitUntilExit()
+        // An image that crashes the helper counts as having no text, so it isn't tried forever.
+        return process.terminationStatus == 0 ? String(decoding: text, as: UTF8.self) : ""
+    }
+
+    /// Prints the text and returns true when this process was started as the helper.
+    static func runAsHelper(_ arguments: [String] = CommandLine.arguments) -> Bool {
+        guard arguments.count == 3, arguments[1] == helperArgument else { return false }
+        let image = try? Data(contentsOf: URL(fileURLWithPath: arguments[2]))
+        FileHandle.standardOutput.write(Data((image.map(text) ?? "").utf8))
+        return true
+    }
+
     /// Recognized lines, or "" when there is no text or the image can't be read.
     static func text(in image: Data) -> String {
         let request = VNRecognizeTextRequest()
@@ -20,10 +50,12 @@ final class ImageTextScanner {
     private let store: ClipboardStore
     /// Rest between images, so a long history doesn't keep the CPU busy.
     private let pause: Duration
+    private let helper: URL?
     private var task: Task<Void, Never>?
 
-    init(store: ClipboardStore, pause: Duration = .milliseconds(500)) {
+    init(store: ClipboardStore, pause: Duration = .milliseconds(500), helper: URL? = Bundle.main.executableURL) {
         self.store = store
+        self.helper = helper
         self.pause = pause
     }
 
@@ -58,10 +90,13 @@ final class ImageTextScanner {
     private func readNext() async -> Bool {
         guard let item = nextItem else { return false }
         let folder = store.currentImagesFolder
-        let text = await Task.detached(priority: .utility) {
-            item.payload(in: folder).map(ImageTextReader.text) ?? ""
+        let text = await Task.detached(priority: .utility) { [helper] () -> String? in
+            // Only images that couldn't be saved to disk are still in memory.
+            guard let name = item.imageFile else { return item.data.map(ImageTextReader.text) ?? "" }
+            return try? ImageTextReader.textUsingHelper(inFile: folder.appendingPathComponent(name), helper: helper)
         }.value
-        guard !Task.isCancelled else { return false }
+        // Without a helper the image stays unread and the next scan tries again.
+        guard !Task.isCancelled, let text else { return false }
         item.imageText = text
         store.save()
         return true

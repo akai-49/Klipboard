@@ -51,7 +51,7 @@ Turn on **Paste Stack** from the menu bar, copy several things, then press **`�
 - 100% offline. Everything stays in `~/Library/Application Support/Klipboard/`.
 
 ### Always there, barely noticeable
-Starts at login, stays out of the Dock, updates automatically in the background, and keeps your history across restarts. Uses about 100 MB of memory and close to 0% CPU while idle.
+Starts at login, stays out of the Dock, updates automatically in the background, and keeps your history across restarts. Uses about 40 MB of memory and close to 0% CPU while idle.
 
 ### Nothing hardcoded
 Every limit and shortcut is in **Settings** (menu-bar icon → **Settings** or `⌘,`):

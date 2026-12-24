@@ -26,6 +26,33 @@ final class ImageTextTests: XCTestCase {
         XCTAssertTrue(text.contains("4821"), text)
     }
 
+    func testReadsImageFileInHelperProcess() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        try image(saying: "Invoice 4821").write(to: file)
+        let text = try ImageTextReader.textUsingHelper(inFile: file)
+        XCTAssertTrue(text.contains("Invoice"), text)
+        XCTAssertTrue(text.contains("4821"), text)
+
+        try Data([1, 2, 3]).write(to: file)
+        XCTAssertEqual(try ImageTextReader.textUsingHelper(inFile: file), "")
+    }
+
+    func testImageIsReadLaterWhenHelperCannotStart() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let saved = ClipboardStore(folder: folder)
+        let item = ClipItem(type: .image, data: try image(saying: "Hello"))
+        saved.insert(item)
+        XCTAssertNotNil(item.imageFile, "saved images go through the helper")
+        let missing = folder.appendingPathComponent("missing")
+
+        await ImageTextScanner(store: saved, pause: .zero, helper: missing).scan()?.value
+
+        XCTAssertNil(item.imageText)
+        saved.waitForDisk()
+    }
+
     func testScannerReadsExistingImagesThenStops() async throws {
         store.insert(ClipItem(type: .image, data: try image(saying: "Hello World")))
         store.insert(ClipItem(type: .image, data: Data([1, 2, 3])))
