@@ -42,6 +42,11 @@
   .row u { text-decoration: none; font-size: 21px; color: #ffffff80; }
   .prev { position: absolute; inset: 58px 0 0 auto; width: 510px; padding: 20px 30px 28px; border-left: 1px solid #ffffff38; display: flex; flex-direction: column; }
   .prev > div:first-child { flex: 1; font-size: 26px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line; } .prev footer { border-top: 1px solid #ffffff38; padding-top: 16px; font-size: 20px; line-height: 1.5; color: #ffffffb0; }
+  .btns { display: flex; gap: 12px; margin-top: 16px; font-size: 20px; } .btns span { display: flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 9px; background: #ffffff24; } .btns .main { background: #2f72dc; } .btns i { flex: 1; }
+  .result { font-size: 26px; } .result h3 { display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 600; } .result h3 + small { display: block; font-size: 20px; color: #ffffffa8; margin-bottom: 18px; }
+  .spin { margin: 150px auto; width: 44px; height: 44px; border-radius: 50%; border: 5px solid #ffffff30; border-top-color: #fff; }
+  .hint { text-align: center; font-size: 21px; color: #ffffffa8; padding-top: 14px; } .none { padding-top: 220px; font-size: 26px; }
+  .menu .sub { display: flex; justify-content: space-between; gap: 40px; } .menu .more { text-align: center; padding: 0; opacity: .7; }
   .swatch { height: 200px; border-radius: 16px; margin-bottom: 18px; }
   .menu { position: absolute; padding: 9px; border-radius: 15px; background: #26323df7; border: 1px solid #ffffff38; box-shadow: 0 20px 50px #0009; font-size: 24px; color: #fff; z-index: 5; }
   .menu div { padding: 7px 20px; border-radius: 9px; white-space: nowrap; } .menu .on { background: #2f72dc; } .menu hr { border: 0; border-top: 1px solid #ffffff30; margin: 7px 14px; }
@@ -60,6 +65,8 @@ const I = {
   quote: svg('<path d="M4 6h16M4 11h16M4 16h9"/>'),
   pin: '<svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 2h8l-1 7 4 4v2h-6v7l-1 1-1-1v-7H5v-2l4-4z"/></svg>',
   clip: svg('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0v2H9z"/>', 28),
+  spark: svg('<path d="M10 3l1.800 5.200L17 10l-5.200 1.800L10 17l-1.800-5.200L3 10l5.200-1.800zM18 15l.9 2.100L21 18l-2.100.9L18 21l-.9-2.100L15 18l2.100-.9z"/>', 24),
+  lang: svg('<path d="M3 5h10M8 3v2M11 5c-.8 4-3.500 7-7 8.500M5.500 8.500c1.200 2.200 3 3.800 5.500 5M12 21l4.500-11L21 21M13.500 17.500h6"/>', 24),
   pause: svg('<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>', 28),
 }
 const wall = `<svg id="wall" width="1920" height="904" viewBox="0 0 1920 904" preserveAspectRatio="none"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#4d8cc2"/><stop offset="1" stop-color="#b9d8ea"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop stop-color="#1f668f"/><stop offset="1" stop-color="#2a8c92"/></linearGradient></defs><path fill="url(#s)" d="M0 0h1920v904H0z"/><path fill="#7c9db8" d="M0 420l190-130 160 90 230-190 210 170 190-110 240 180 220-160 200 120 280-170v400H0z"/><path fill="#e9f1f6" d="M580 190l-70 58 40 22 32-24 38 34 44-30zM1440 270l-60 44 36 18 30-20 30 26 28-20z"/><path fill="#46708e" d="M0 480l260-90 300 90 380-70 320 80 360-90 300 70v140H0z"/><path fill="url(#w)" d="M0 520h1920v384H0z"/><path stroke="#fff" stroke-opacity=".16" stroke-width="3" d="M120 600h300M700 650h420M1300 590h360M260 760h380M980 800h300M1480 730h260"/></svg>`
@@ -71,13 +78,19 @@ const item = (type, title, app, ago, extra = {}) => ({ type, title, app, ago, ..
 const HOTEL = item('text', 'Hotel Miramar, 14 Harbour Road', 'Safari', 'now')
 const TICKETS = item('link', 'https://tickets.example.com/lisbon', 'Safari', '4 sec ago')
 const CHECKIN = item('text', 'Check-in opens at 3 PM', 'Safari', '8 sec ago')
-const PASS = item('image', 'Screenshot.png', 'Screenshot', '6 min ago', { ico: pass(46), prev: () => pass(), search: 'gate b22 boarding' })
+const PASS = item('image', 'Boarding pass to Lisbon', 'Screenshot', '6 min ago', { ico: pass(46), prev: () => pass(), search: 'gate b22 boarding' })
 const DINNER = item('text', 'Dinner booked for 8 PM, table for four', 'Messages', '12 min ago')
 const COLOR = item('color', '#2A8C92', 'Figma', '18 min ago', { ico: '<div style="width:38px;height:38px;border-radius:8px;background:#2A8C92"></div>', prev: () => swatch('#2A8C92') + '#2A8C92\nrgb(42, 140, 146)' })
 const PDF = item('file', 'Itinerary.pdf', 'Finder', '25 min ago', { prev: () => '<div style="background:#fff;color:#22211f;border-radius:12px;padding:30px;height:380px"><b style="font-size:32px">Itinerary</b>\n\nFriday: arrive, dinner\nSaturday: tram, museum\nSunday: beach, fly home</div>' })
 const COLOR2 = item('color', '#E9B44C', 'Figma', '31 min ago', { ico: '<div style="width:38px;height:38px;border-radius:8px;background:#E9B44C"></div>', prev: () => swatch('#E9B44C') + '#E9B44C\nrgb(233, 180, 76)' })
 const LINK2 = item('link', 'https://maps.example.com/harbour', 'Safari', '40 min ago')
 const HEADING = item('text', 'Three days in Lisbon', 'Safari', 'now')
+// Titles and AI results below are what Klipboard 0.6.0 really made from these texts.
+const ASK = item('text', 'Key for reception access', 'Notes', 'now', { text: 'hi sofia, we is landing at 9 PM so we will be late for check in. can you keep the key at the reception? thanks' })
+const FIXED = 'Hi Sofía, we are landing at 9 PM so we will be late for check-in. Can you keep the key at the reception? Thanks'
+const REPLY = item('text', 'Room key location notice', 'Messages', 'now', { text: 'Bom dia! A chave do quarto está na receção. O pequeno-almoço é servido das 8h às 10h.' })
+const REPLY_EN = 'Good morning! The room key is at the reception. Breakfast is served from 8 a.m. to 10 a.m.'
+const BILL = item('text', 'Payment reminder for Harbour Tours', 'Mail', '1 wk ago', { text: 'Amount due: 240 euros. Please pay Harbour Tours by 20 March. Reference HT-2291. Thank you for your booking.', when: '5 Mar 2027 at 4:40 PM' })
 const ALL = [HOTEL, TICKETS, CHECKIN, PASS, DINNER, COLOR, PDF, COLOR2, LINK2]
 const SNIPS = [['Home address', '27 Orchard Lane, Flat 3'], ['Quick reply', "Thanks! I'll get back to you today."], ['Bank details note', 'Please use the invoice number as reference.']]
   .map(([title, sub]) => item('quote', title, sub, '', { snippet: sub }))
@@ -97,22 +110,28 @@ const notes = (lines, t) => win('Trip notes', '<h2>Lisbon weekend</h2>' + lines.
 function panel(t, open, close, p = {}) {
   const o = Math.min(ease(t, open, .18), 1 - ease(t, close, .12))
   if (o <= 0) return ''
-  const { q = '', chip = 'All', sel = 0, menu = '' } = p
+  const { q = '', chip = 'All', sel = 0, menu = '', result } = p
   const base = p.list ?? (chip == 'Snippets' ? SNIPS : ALL.filter(OF[chip]))
-  const list = base.filter(i => (i.title + ' ' + (i.search ?? '')).toLowerCase().includes(q.toLowerCase()))
+  const list = p.related ?? base.filter(i => (i.title + ' ' + (i.search ?? '')).toLowerCase().includes(q.toLowerCase()))
   const cur = list[sel]
   const rows = list.slice(0, 7).map((i, n) => {
     const y = p.y?.(i, n) ?? n
-    return `<div class="row ${n == sel ? 'on' : ''}" style="top:${y * 84}px"><div class="ico">${i.ico ?? I[i.type]}</div><p><b>${i.title}</b><small>${i.snippet ?? i.app + '&ensp;' + i.ago}</small></p>${p.pinned == i ? I.pin : ''}<u>⌘${n + 1}</u></div>`
+    return `<div class="row ${n == sel ? 'on' : ''}" style="top:${y * 84}px"><div class="ico">${i.ico ?? I[i.type]}</div><p><b style="${i.style ?? ''}">${i.title}</b><small>${i.snippet ?? i.app + '&ensp;' + i.ago}</small></p>${p.pinned == i ? I.pin : ''}<u>⌘${n + 1}</u></div>`
   }).join('')
-  const body = !cur ? '' : cur.prev ? cur.prev() : cur.snippet ?? cur.title
-  const foot = !cur ? '' : cur.snippet ? `Snippet<br>${cur.snippet.length} characters` : `From ${cur.app}<br>${WHEN}${['text', 'link'].includes(cur.type) ? `<br>${cur.title.length} characters · 1 line` : ''}`
+  const body = !cur ? '' : cur.prev ? cur.prev() : cur.snippet ?? cur.text ?? cur.title
+  const foot = !cur ? '' : cur.snippet ? `Snippet<br>${cur.snippet.length} characters` : `From ${cur.app}<br>${cur.when ?? WHEN}${['text', 'link'].includes(cur.type) ? `<br>${(cur.text ?? cur.title).length} characters · 1 line` : ''}`
+  const hint = p.related ? '<div class="hint">No exact matches. Showing related items.</div>' : !cur && q ? '<div class="hint none">Looking for related items…</div>' : ''
+  const buttons = cur && !['file', 'color'].includes(cur.type) ? `<div class="btns"><span>${I.spark}AI ⌄</span><span>${I.lang}Translate ⌄</span></div>` : ''
+  const side = result
+    ? `<div class="result"><h3>${result.lang ? I.lang : I.spark}${result.name}</h3><small>${cur.title}</small>${result.text ?? `<div class="spin" style="transform:rotate(${t * 400 % 360}deg)"></div>`}</div>${result.text ? '<small style="font-size:20px;color:#ffffffa8">Check the result before you use it. The original is unchanged.</small>' : ''}<div class="btns">${result.text ? '<span class="main">Paste</span><span>Copy</span>' : ''}<i></i><span>${result.text ? 'Close' : 'Cancel'}</span></div>`
+    : !cur ? '<div style="display:grid;place-items:center;font-size:24px;color:#ffffffa8">Nothing selected</div>' : `<div>${body}</div><footer>${foot}</footer>${buttons}`
   return `<div class="panel" style="opacity:${o};transform:scale(${.97 + .03 * o})"><div class="dots"><i></i><i></i><i></i></div>
     <div class="left"><div class="search">${q || ''}<i class="caret" style="opacity:${t % 1 < .55 ? 1 : 0}"></i>${q ? '' : '<span>Search clipboard history…</span>'}</div>
-    <div class="chips">${CHIPS.map(c => `<div class="${c == chip ? 'on' : ''}">${c}</div>`).join('')}</div><div class="rows">${rows}</div></div>
-    <div class="prev"><div>${body}</div><footer>${foot}</footer></div></div>${o == 1 ? menu : ''}`
+    <div class="chips">${CHIPS.map(c => `<div class="${c == chip ? 'on' : ''}">${c}</div>`).join('')}</div>${hint}<div class="rows">${rows}</div></div>
+    <div class="prev">${side}</div></div>${o == 1 ? menu : ''}`
 }
-const menu = (x, y, items, on) => `<div class="menu" style="left:${x}px;top:${y}px">${items.map(i => i == '-' ? '<hr>' : `<div class="${i == on ? 'on' : ''}">${i}</div>`).join('')}</div>`
+const SUBMENUS = ['AI', 'Translate']
+const menu = (x, y, items, on) => `<div class="menu" style="left:${x}px;top:${y}px">${items.map(i => i == '-' ? '<hr>' : i == '⌄' ? '<div class="more">⌄</div>' : `<div class="${i == on ? 'on' : ''} ${SUBMENUS.includes(i) ? 'sub' : ''}">${i}${SUBMENUS.includes(i) ? '<span>›</span>' : ''}</div>`).join('')}</div>`
 /** points: [time, x, y]; the pointer eases between them. */
 function cursor(t, points) {
   if (t < points[0][0]) return ''
@@ -127,8 +146,10 @@ const last = (t, times) => times.filter(x => t >= x).length
 
 const STATUS_X = 1722, MENU_X = 1440
 const barMenu = (stack, on) => menu(MENU_X, 50, ['Open Clipboard History', '-', stack, 'Pause Klipboard', 'Clear History', '-', 'Check for Updates', 'Settings', 'Permissions', 'Launch at Login', '-', 'Quit Klipboard'], on)
-const CTX = ['Paste', 'Copy', 'Paste as Plain Text', 'Pin', 'Favorite', 'Rename…', 'Edit Note…', 'Save as Snippet', '-', 'Delete']
-const CTX_IMG = ['Paste', 'Copy', 'Copy Text from Image', 'Pin', 'Favorite', 'Rename…', 'Edit Note…', '-', 'Delete']
+const CTX = ['Paste', 'Copy', 'Paste as Plain Text', 'Pin', 'Favorite', 'Rename…', 'Edit Note…', 'Save as Snippet', '-', 'AI', 'Translate', '-', 'Delete']
+const CTX_IMG = ['Paste', 'Copy', 'Copy Text from Image', 'Pin', 'Favorite', 'Rename…', 'Edit Note…', '-', 'AI', 'Translate', '-', 'Delete']
+const AI_MENU = ['Fix Grammar', 'Make Professional', 'Shorten', 'Summarize', '-', 'Custom…']
+const LANGUAGES = ['Chinese', 'Chinese (Taiwan)', 'Danish', 'Dutch', 'English', 'Finnish', 'French', 'German', 'Hebrew', '⌄']
 
 const L1 = `<em>Stay:</em> ${HOTEL.title}`, L2 = `<em>Tickets:</em> ${TICKETS.title}`, L3 = `<em>Food:</em> ${DINNER.title}`
 /** caption: text or [[time, text]…]; keys: [time, ...caps]; draw(t) returns the stage. */
@@ -150,6 +171,27 @@ const SCENES = [
       const m = t > 4.600 ? menu(640, 346, CTX_IMG, t > 5.500 ? 'Copy Text from Image' : '') : ''
       return status(t) + notes(t > 7.100 ? PASS_TEXT : [L1, L2, L3, ''], t) + panel(t, .5, 6.300, { q: typed('gate b22', t, 1.100), menu: m }) + (t < 6.600 ? cursor(t, [[3.700, 1100, 700], [4.500, 630, 341], [5.700, 780, 468]]) : '')
     } },
+  { dur: 6, caption: [[0, 'Long texts and images look alike in a list.'], [2.300, 'So Klipboard gives them short titles.']], keys: [[.4, '⌥', 'V']],
+    draw(t) {
+      const raw = [[REPLY, REPLY.text, 2.400], [{ ...ASK, ago: '2 min ago' }, ASK.text, 2.800], [PASS, 'Image', 3.200], [BILL, BILL.text, 3.600]]
+      const [reply, ask, photo, bill] = raw.map(([i, was, at]) => t < at ? { ...i, title: was, text: was } : { ...i, style: `color:color-mix(in srgb, #fff ${100 * ease(t, at + .5, 1.200)}%, #8fc0ff);opacity:${ease(t, at, .3)}` })
+      const list = [reply, ask, photo, DINNER, COLOR, bill]
+      return status(t) + notes([L1, L2, L3], t) + panel(t, .5, 99, { list })
+    } },
+  { dur: 8, caption: [[0, "Can't remember the exact words?"], [4.200, 'Describe it. Klipboard searches by meaning.']], keys: [[.4, '⌥', 'V']],
+    draw: t => status(t) + notes([L1, L2, L3], t) + panel(t, .5, 99, { q: typed('that invoice from last week', t, 1.300, 13), related: t > 4.100 ? [BILL] : undefined, list: [REPLY, ASK, ...ALL] }) },
+  { dur: 10.600, caption: [[0, 'AI can fix your writing, right on your Mac.'], [5.400, 'You see the result before you paste it.']], keys: [[.4, '⌥', 'V'], [8.400, '↩']],
+    draw(t) {
+      const m = t > 2 && t < 4.300 ? menu(640, 330, CTX, t > 2.900 ? 'AI' : '') + (t > 2.950 ? menu(920, 627, AI_MENU, t > 3.700 ? 'Fix Grammar' : '') : '') : ''
+      const result = t > 4.300 ? { name: 'Fix Grammar', text: t > 5.300 ? FIXED : null } : undefined
+      return status(t) + win('Message to Sofía', `<div class="line">${t > 8.600 ? FIXED : ''}${caret(t)}</div>`) + panel(t, .5, 8.500, { list: [ASK, ...ALL], menu: m, result }) + (t < 5.200 ? cursor(t, [[1, 1100, 700], [1.900, 630, 345], [2.900, 760, 750], [3.700, 1010, 664]]) : '')
+    } },
+  { dur: 8.400, caption: 'It can translate a message too.', keys: [[.4, '⌥', 'V']],
+    draw(t) {
+      const m = t > 2 && t < 4.300 ? menu(640, 330, CTX, t > 2.900 ? 'Translate' : '') + (t > 2.950 ? menu(920, 415, LANGUAGES, t > 3.700 ? 'English' : '') : '') : ''
+      const result = t > 4.300 ? { name: 'Translate to English', lang: true, text: t > 5.100 ? REPLY_EN : null } : undefined
+      return status(t) + win('Messages', `<h2>Sofía</h2><div class="line">${REPLY.text}</div>`) + panel(t, .5, 99, { list: [REPLY, ASK, ...ALL], menu: m, result }) + (t < 5.200 ? cursor(t, [[1, 1100, 700], [1.900, 630, 345], [2.900, 760, 796], [3.700, 1010, 635]]) : '')
+    } },
   { dur: 6.200, caption: 'Show only links, images, files or colors.', keys: [[.4, '⌥', 'V'], [1.300, '⌘', '→'], [2.200, '⌘', '→'], [3.100, '⌘', '→'], [4, '⌘', '→'], [4.900, '⌘', '→']],
     draw: t => status(t) + notes([L1, L2, L3], t) + panel(t, .5, 99, { chip: CHIPS[last(t, [1.300, 2.200, 3.100, 4, 4.900])] }) },
   { dur: 7.200, caption: [[0, 'Paste with the original formatting,'], [3.400, 'or hold Shift to paste plain text.']], keys: [[.4, '⌥', 'V'], [1.700, '↩'], [3.500, '⌥', 'V'], [4.800, '⇧', '↩']],
@@ -161,8 +203,8 @@ const SCENES = [
     draw(t) {
       const done = t > 3.700, k = ease(t, 3.700, .45), list = done ? [DINNER, ...ALL.filter(i => i != DINNER)] : ALL
       const y = (i, n) => !done ? n : i == DINNER ? 4 * (1 - k) : n <= 4 ? n - 1 + k : n
-      const m = t > 2.300 && !done ? menu(740, 400, CTX, t > 3.100 ? 'Pin' : '') : ''
-      return status(t) + notes([L1, L2, L3], t) + panel(t, .5, 99, { list, y, sel: done ? 0 : t > 1.900 ? 4 : 0, pinned: done && DINNER, menu: m }) + cursor(t, [[1, 1250, 760], [2.200, 730, 650], [3.300, 830, 560]])
+      const m = t > 2.300 && !done ? menu(740, 330, CTX, t > 3.100 ? 'Pin' : '') : ''
+      return status(t) + notes([L1, L2, L3], t) + panel(t, .5, 99, { list, y, sel: done ? 0 : t > 1.900 ? 4 : 0, pinned: done && DINNER, menu: m }) + cursor(t, [[1, 1250, 760], [2.200, 730, 650], [3.300, 830, 505]])
     } },
   { dur: 5.800, caption: 'Save text you reuse as snippets.', keys: [[.4, '⌥', 'V'], [2.300, '↓'], [3.300, '↩']],
     draw: t => status(t) + win('Reply to Maya', `<div class="line"><em>Can you send me the plan for Saturday?</em></div><div class="line" style="margin-top:30px">${t > 3.500 ? SNIPS[1].snippet : ''}${caret(t)}</div>`) + panel(t, .5, 3.400, { chip: t > 1.200 ? 'Snippets' : 'All', sel: last(t, [2.300]) }) },
@@ -181,7 +223,7 @@ const SCENES = [
     draw: t => status(t) + win('Password manager', `<h2>Travel account</h2><div class="line"><em>User:</em> maya@example.com</div><div class="line"><em>Password:</em> <span class="${t > .6 ? 'sel' : ''}">••••••••••••</span></div>`) + panel(t, 2.600, 99) },
   { dur: 5.400, caption: 'Pause any time. Your history stays on your Mac.', keys: [],
     draw(t) { const open = t > 1.100 && t < 2.900; return status(t, { paused: t > 2.900, open }) + notes([L1, L2, L3], t) + (open ? barMenu('Start Paste Stack', t > 2.100 ? 'Pause Klipboard' : '') : '') + cursor(t, [[0, 1500, 420], [1, STATUS_X - 8, 18], [2.300, MENU_X + 130, 172], [4, 1500, 420]]) } },
-  { dur: 5, caption: '', keys: [], draw: t => `<div class="end" style="opacity:${ease(t, 0, .5)}"><img src="../docs/icon.png"><h1>Klipboard</h1><p>Free and open source, for macOS 14 or later</p><p>klipboard-beryl.vercel.app</p></div>`, full: true },
+  { dur: 5, caption: '', keys: [], draw: t => `<div class="end" style="opacity:${ease(t, 0, .5)}"><img src="../docs/icon.png"><h1>Klipboard</h1><p>Free and open source, for macOS 14 or later<br>AI needs macOS 26, Apple silicon and Apple Intelligence</p><p>klipboard-beryl.vercel.app</p></div>`, full: true },
 ]
 const DURATION = SCENES.reduce((s, x) => s + x.dur, 0)
 const $ = id => document.getElementById(id)

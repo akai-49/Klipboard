@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://klipboard-beryl.vercel.app/#demo"><img src="docs/demo-poster.jpg" alt="Watch the Klipboard demo video" width="650"></a></p>
 
-<p align="center"><a href="https://klipboard-beryl.vercel.app/#demo"><b>▶ Watch the 90-second demo</b></a> (animated, with captions and no sound)</p>
+<p align="center"><a href="https://klipboard-beryl.vercel.app/#demo"><b>▶ Watch the 2-minute demo</b></a> (animated, with captions and no sound)</p>
 
 ## Screenshots
 
