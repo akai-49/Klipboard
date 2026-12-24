@@ -18,6 +18,8 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
     private var welcomeWindow: NSWindow?
     private var hasPromptedOnLaunch = false
     private var previousApp: NSRunningApplication?
+    /// False when the panel was opened from Klipboard's own Settings, which should then stay in front.
+    private var openedOverAnotherApp = false
     private var statusItem: NSStatusItem?
     private var panelKeyMonitor: Any?
     private var cancellables = Set<AnyCancellable>()
@@ -335,17 +337,25 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
 
     func togglePanel() {
         if let panel, panel.isVisible {
-            panel.dismiss()
-            restorePreviousAppFocus()
+            closePanel()
             return
         }
         showPanel()
+    }
+
+    /// Closes the panel without pasting and goes back to where the user was.
+    private func closePanel() {
+        panel?.dismiss()
+        if openedOverAnotherApp { restorePreviousAppFocus() }
     }
 
     func showPanel() {
         if let frontmost = NSWorkspace.shared.frontmostApplication,
            frontmost.bundleIdentifier != Bundle.main.bundleIdentifier {
             previousApp = frontmost
+            openedOverAnotherApp = true
+        } else {
+            openedOverAnotherApp = false
         }
         if panel == nil {
             panel = FloatingPanel(content: ClipboardPanelView(viewModel: viewModel, dismiss: { [weak self] in
@@ -380,6 +390,9 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
         if viewModel.ai.request != nil { return handleAIResultKey(event, flags: flags, in: panel, dismiss: dismiss) }
 
         switch Int(event.keyCode) {
+        case kVK_Escape:
+            closePanel()
+            return true
         case kVK_Return, kVK_ANSI_KeypadEnter:
             guard let entry = viewModel.selectedEntry else { return true }
             viewModel.paste(entry, plainText: flags.contains(Prefs.plainTextModifier.flag), dismiss: dismiss)

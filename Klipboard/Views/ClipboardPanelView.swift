@@ -78,7 +78,6 @@ struct ClipboardPanelView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { isSearchFocused = true }
-        .onKeyPress(.escape) { dismiss(); return .handled }
         .onKeyPress(.downArrow) {
             guard !viewModel.entries.isEmpty else { return .handled }
             viewModel.selectedIndex = min(viewModel.selectedIndex + 1, viewModel.entries.count - 1)
