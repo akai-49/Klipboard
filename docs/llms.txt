@@ -1,0 +1,46 @@
+# Klipboard
+
+> Free clipboard manager for Mac. Klipboard keeps your clipboard history and finds it again, even words in screenshots. Private, with AI that runs on your Mac.
+
+Klipboard is a native menu bar app by Abhishek Hiremath, open source under the MIT license. Press Option-V in any app to open the history, search it and paste.
+
+## Questions
+
+### Does a Mac have a clipboard history?
+
+Only a short one. Since macOS 26, Spotlight can show things you copied recently, and it keeps them for up to 7 days. Older versions of macOS remember only the last thing you copied. A clipboard manager like Klipboard keeps a longer history, and works on macOS 14 or later.
+
+### How do I see my clipboard history on a Mac?
+
+Install Klipboard and copy things as usual. Then press ⌥V (Option and V) in any app to see everything you copied since you installed it. Type to search, and press Return to paste.
+
+### Is Klipboard free?
+
+Yes. Klipboard is free and open source under the MIT license. There is no account, subscription or paid version.
+
+### Is Klipboard private?
+
+Yes. Your clipboard history is stored on your Mac and is never sent anywhere, and the AI runs on your Mac too. Klipboard goes online only to check for updates, and macOS may download a language for Translate.
+
+### Does Klipboard save passwords?
+
+It skips passwords copied from 1Password, Bitwarden, Apple Keychain and other apps that mark them as private. You can also choose apps to ignore, or pause Klipboard.
+
+### Can I search for text inside screenshots?
+
+Yes. Klipboard reads the text in images and screenshots on your Mac, so you can find one by a word in it. You can also right-click an image to copy its text.
+
+### How long does Klipboard keep what I copy?
+
+It keeps the last 100 items until you change that. In Settings you can pick another number, make it unlimited, or delete old items automatically after some days. Pinned and favorite items always stay.
+
+### Which Macs does it work on?
+
+Any Mac with macOS 14 Sonoma or later, with Apple silicon or Intel. Translate needs macOS 15. The AI actions and automatic titles need macOS 26, Apple silicon and Apple Intelligence.
+
+## Links
+
+- [Website](https://klipboard-beryl.vercel.app/): features, shortcuts, demo and install help
+- [Download](https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg): the latest version
+- [Source code and full documentation](https://github.com/akai-49/Klipboard)
+- Homebrew: `brew trust akai-49/klipboard && brew install --cask akai-49/klipboard/klipboard`

@@ -3,9 +3,158 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Klipboard - Clipboard history for Mac</title>
-  <meta name="description" content="A lightweight clipboard manager for macOS. Remembers text, images, links and files, with quick search, on-device AI and a Spotlight-style panel. Free and private." />
-  <link rel="icon" type="image/png" href="icon.png" />
+  <title>Klipboard: Free, Open-Source Clipboard Manager for Mac</title>
+  <meta name="description" content="Free clipboard manager for Mac. Klipboard keeps your clipboard history and finds it again, even words in screenshots. Private, with AI that runs on your Mac." />
+  <link rel="canonical" href="https://klipboard-beryl.vercel.app/" />
+  <meta name="robots" content="max-image-preview:large" />
+  <meta name="theme-color" content="#2b7463" />
+  <link rel="icon" type="image/png" href="icon-180.png" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Klipboard" />
+  <meta property="og:url" content="https://klipboard-beryl.vercel.app/" />
+  <meta property="og:title" content="Klipboard: Free, Open-Source Clipboard Manager for Mac" />
+  <meta property="og:description" content="Free clipboard manager for Mac. Klipboard keeps your clipboard history and finds it again, even words in screenshots. Private, with AI that runs on your Mac." />
+  <meta property="og:image" content="https://klipboard-beryl.vercel.app/social.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A clipboard with a checklist: Klipboard, free clipboard manager for Mac" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Keep the questions here the same as the ones on the page. -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://klipboard-beryl.vercel.app/#site",
+      "url": "https://klipboard-beryl.vercel.app/",
+      "name": "Klipboard",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://klipboard-beryl.vercel.app/#app",
+      "name": "Klipboard",
+      "url": "https://klipboard-beryl.vercel.app/",
+      "description": "Free clipboard manager for Mac. Klipboard keeps your clipboard history and finds it again, even words in screenshots. Private, with AI that runs on your Mac.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS 14 or later",
+      "offers": {
+        "@type": "Offer",
+        "price": 0,
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "license": "https://opensource.org/license/mit",
+      "downloadUrl": "https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg",
+      "image": "https://klipboard-beryl.vercel.app/icon.png",
+      "screenshot": "https://klipboard-beryl.vercel.app/screenshot-panel.jpg",
+      "author": {
+        "@type": "Person",
+        "name": "Abhishek Hiremath",
+        "url": "https://github.com/akai-49"
+      },
+      "sameAs": [
+        "https://github.com/akai-49/Klipboard"
+      ],
+      "featureList": [
+        "Clipboard history for text, links, images, files and colors",
+        "Search text inside images and screenshots",
+        "Search by meaning",
+        "Fix grammar, shorten and summarize with on-device AI",
+        "Translate copied text",
+        "Paste stack",
+        "Snippets",
+        "Pins and favorites",
+        "Skips passwords from password managers"
+      ]
+    },
+    {
+      "@type": "VideoObject",
+      "name": "Klipboard for Mac: 2-minute demo",
+      "description": "How Klipboard keeps, finds, fixes and pastes the things you copy on a Mac.",
+      "thumbnailUrl": [
+        "https://klipboard-beryl.vercel.app/demo-poster.jpg"
+      ],
+      "uploadDate": "2026-12-24T22:55:00+05:30",
+      "duration": "PT2M5S",
+      "contentUrl": "https://klipboard-beryl.vercel.app/demo.mp4",
+      "inLanguage": "en",
+      "transcript": "Your Mac only remembers the last thing you copied. Klipboard remembers all of it. Press Option V in any app, pick an item, and press Return. The first nine are one shortcut away. Or just type, to search everything you copied. It even finds words inside your screenshots, and you can right-click to copy that text out. Long texts and images look alike, so Klipboard gives them short titles. Can't remember the exact words? Describe it. Klipboard searches by meaning. AI can fix your writing, right on your Mac. Right-click, choose Fix Grammar, and you see the result before you paste it. It can translate a message too. Right-click it, and choose a language. Show only links, images, files, or colors. Paste with the original formatting, or hold Shift to paste plain text. Pin what you always need, and it stays on top. Save text you reuse as snippets. Copying several things? Start a paste stack, copy each one as usual, then paste them one by one, in order. Deleted the wrong one? Just undo it. Copies from password managers are skipped. Pause any time. Your history stays on your Mac. Klipboard is free and open source."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does a Mac have a clipboard history?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only a short one. Since macOS 26, Spotlight can show things you copied recently, and it keeps them for up to 7 days. Older versions of macOS remember only the last thing you copied. A clipboard manager like Klipboard keeps a longer history, and works on macOS 14 or later."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I see my clipboard history on a Mac?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Install Klipboard and copy things as usual. Then press ⌥V (Option and V) in any app to see everything you copied since you installed it. Type to search, and press Return to paste."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Klipboard free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Klipboard is free and open source under the MIT license. There is no account, subscription or paid version."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Klipboard private?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Your clipboard history is stored on your Mac and is never sent anywhere, and the AI runs on your Mac too. Klipboard goes online only to check for updates, and macOS may download a language for Translate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Klipboard save passwords?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It skips passwords copied from 1Password, Bitwarden, Apple Keychain and other apps that mark them as private. You can also choose apps to ignore, or pause Klipboard."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I search for text inside screenshots?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Klipboard reads the text in images and screenshots on your Mac, so you can find one by a word in it. You can also right-click an image to copy its text."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long does Klipboard keep what I copy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It keeps the last 100 items until you change that. In Settings you can pick another number, make it unlimited, or delete old items automatically after some days. Pinned and favorite items always stay."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Macs does it work on?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Any Mac with macOS 14 Sonoma or later, with Apple silicon or Intel. Translate needs macOS 15. The AI actions and automatic titles need macOS 26, Apple silicon and Apple Intelligence."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Zilla+Slab:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -41,6 +190,7 @@
     img, video { display: block; max-width: 100%; height: auto; }
     h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
     h1 { font-size: clamp(38px, 5.6vw, 72px); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+    h1 span { display: block; margin-bottom: 16px; font-size: 25px; line-height: 1.2; letter-spacing: 0; font-weight: 600; color: var(--pen); }
     h2 { font-size: clamp(30px, 4vw, 48px); line-height: 1.05; letter-spacing: -0.015em; text-wrap: balance; }
     h2 + p { margin-top: 14px; font-size: 21px; max-width: 32em; }
 
@@ -136,6 +286,11 @@
     .play svg { position: absolute; inset: 0; width: 96px; margin: auto; border-radius: 50%; background: var(--pen); }
     .play:hover svg { background: #0b2470; }
 
+    .transcript { margin-top: 14px; border: 0; }
+    .transcript summary { font-size: 19px; }
+    .faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 30px 64px; grid-column: 1 / -1; margin-top: 30px; }
+    .faq h3 { margin-bottom: 6px; font-size: 22px; }
+
     /* Popups: as large as the window allows, keeping the shape of the picture */
     dialog { width: min(96vw, (100dvh - 96px) * var(--shape)); max-width: none; max-height: none; padding: 0; border: 0; background: none; overflow: auto; }
     dialog::backdrop { background: rgba(10, 20, 17, 0.88); }
@@ -199,7 +354,7 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand"><img src="icon.png" width="40" height="40" alt="" />Klipboard</div>
+    <div class="brand"><img src="icon-180.png" width="40" height="40" alt="" />Klipboard</div>
     <a href="#demo">Demo</a>
     <a href="#features">Features</a>
     <a href="#install">Install</a>
@@ -219,8 +374,8 @@
 
     <section class="paper">
       <div class="intro">
-        <h1>Things you copied and will need again</h1>
-        <p>Klipboard is a free clipboard manager for Mac. It keeps the whole list, so you don’t have to.</p>
+        <h1><span>Klipboard, a free clipboard manager for Mac</span> Things you copied and will need again</h1>
+        <p>It keeps everything you copy: text, links, images and files. Find it again and paste it into any app.</p>
         <div class="actions">
           <a class="button" href="https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg" download>Download for Mac</a>
           <div class="stats" id="stats" data-empty>
@@ -281,7 +436,7 @@
       <div>
       <h2>Press ⌥V and there it is</h2>
       <p>Pick an item, press Return, and it’s pasted where you were typing.</p>
-      <a class="photo" href="screenshot-panel.png?v=0.6.0" data-popup="photo-popup"><img src="screenshot-panel.png?v=0.6.0" width="1828" height="1060" loading="lazy" alt="Klipboard panel showing clipboard history with automatic titles, and AI and Translate buttons under the preview" /></a>
+      <a class="photo" href="screenshot-panel.jpg?v=0.6.0" data-popup="photo-popup"><img src="screenshot-panel.jpg?v=0.6.0" width="1828" height="1060" loading="lazy" alt="Klipboard panel showing clipboard history with automatic titles, and AI and Translate buttons under the preview" /></a>
       </div>
       <div class="second">
       <h2>Watch the 2-minute demo</h2>
@@ -290,6 +445,10 @@
         <img src="demo-poster.jpg?v=0.6.0" width="1920" height="1080" loading="lazy" alt="" />
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="#fff" /></svg>
       </a>
+      <details class="transcript">
+        <summary>Read what the video says</summary>
+        <p>Your Mac only remembers the last thing you copied. Klipboard remembers all of it. Press Option V in any app, pick an item, and press Return. The first nine are one shortcut away. Or just type, to search everything you copied. It even finds words inside your screenshots, and you can right-click to copy that text out. Long texts and images look alike, so Klipboard gives them short titles. Can't remember the exact words? Describe it. Klipboard searches by meaning. AI can fix your writing, right on your Mac. Right-click, choose Fix Grammar, and you see the result before you paste it. It can translate a message too. Right-click it, and choose a language. Show only links, images, files, or colors. Paste with the original formatting, or hold Shift to paste plain text. Pin what you always need, and it stays on top. Save text you reuse as snippets. Copying several things? Start a paste stack, copy each one as usual, then paste them one by one, in order. Deleted the wrong one? Just undo it. Copies from password managers are skipped. Pause any time. Your history stays on your Mac. Klipboard is free and open source.</p>
+      </details>
       </div>
     </section>
 
@@ -368,6 +527,20 @@
       </div>
     </section>
 
+    <section class="paper" id="questions">
+      <h2>Common questions</h2>
+      <div class="faq">
+        <div><h3>Does a Mac have a clipboard history?</h3><p>Only a short one. Since macOS 26, Spotlight can show things you copied recently, and it keeps them for up to 7 days. Older versions of macOS remember only the last thing you copied. A clipboard manager like Klipboard keeps a longer history, and works on macOS 14 or later.</p></div>
+        <div><h3>How do I see my clipboard history on a Mac?</h3><p>Install Klipboard and copy things as usual. Then press ⌥V (Option and V) in any app to see everything you copied since you installed it. Type to search, and press Return to paste.</p></div>
+        <div><h3>Is Klipboard free?</h3><p>Yes. Klipboard is free and open source under the MIT license. There is no account, subscription or paid version.</p></div>
+        <div><h3>Is Klipboard private?</h3><p>Yes. Your clipboard history is stored on your Mac and is never sent anywhere, and the AI runs on your Mac too. Klipboard goes online only to check for updates, and macOS may download a language for Translate.</p></div>
+        <div><h3>Does Klipboard save passwords?</h3><p>It skips passwords copied from 1Password, Bitwarden, Apple Keychain and other apps that mark them as private. You can also choose apps to ignore, or pause Klipboard.</p></div>
+        <div><h3>Can I search for text inside screenshots?</h3><p>Yes. Klipboard reads the text in images and screenshots on your Mac, so you can find one by a word in it. You can also right-click an image to copy its text.</p></div>
+        <div><h3>How long does Klipboard keep what I copy?</h3><p>It keeps the last 100 items until you change that. In Settings you can pick another number, make it unlimited, or delete old items automatically after some days. Pinned and favorite items always stay.</p></div>
+        <div><h3>Which Macs does it work on?</h3><p>Any Mac with macOS 14 Sonoma or later, with Apple silicon or Intel. Translate needs macOS 15. The AI actions and automatic titles need macOS 26, Apple silicon and Apple Intelligence.</p></div>
+      </div>
+    </section>
+
     <section class="paper yellow" id="install">
       <div class="install">
         <div>
@@ -424,7 +597,7 @@
 
   <dialog id="photo-popup" aria-label="Klipboard panel, larger">
     <form method="dialog"><button aria-label="Close">×</button></form>
-    <img loading="lazy" src="screenshot-panel.png?v=0.6.0" width="1828" height="1060" alt="Klipboard panel showing clipboard history with automatic titles, and AI and Translate buttons under the preview" />
+    <img loading="lazy" src="screenshot-panel.jpg?v=0.6.0" width="1828" height="1060" alt="Klipboard panel showing clipboard history with automatic titles, and AI and Translate buttons under the preview" />
   </dialog>
 
   <dialog id="video-popup" aria-label="Demo video">
