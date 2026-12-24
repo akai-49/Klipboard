@@ -52,7 +52,6 @@ struct PreviewPane: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .overlay(alignment: .leading) { Divider() }
     }
 
     @ViewBuilder

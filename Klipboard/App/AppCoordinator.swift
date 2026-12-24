@@ -351,10 +351,14 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
             panel = FloatingPanel(content: ClipboardPanelView(viewModel: viewModel, dismiss: { [weak self] in
                 self?.panel?.dismiss()
             }))
-            panel?.onDismiss = { [weak self] in self?.viewModel.finishDelete() }
+            panel?.onDismiss = { [weak self] in
+                self?.viewModel.finishDelete()
+                self?.viewModel.ai.close()
+            }
             installPanelKeyMonitor()
         }
         viewModel.selectedIndex = 0
+        viewModel.ai.refresh()
         panel?.showCentered()
     }
 
@@ -372,6 +376,8 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
         if let editor = panel.firstResponder as? NSTextView, editor.hasMarkedText() { return false }
         let flags = event.modifierFlags.intersection(KeyCombo.relevantFlags)
         let dismiss: () -> Void = { [weak self] in self?.panel?.dismiss() }
+
+        if viewModel.ai.request != nil { return handleAIResultKey(event, flags: flags, in: panel, dismiss: dismiss) }
 
         switch Int(event.keyCode) {
         case kVK_Return, kVK_ANSI_KeypadEnter:
@@ -412,6 +418,29 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
             }
             return true
         }
+        return false
+    }
+
+    /// While an AI result is open, Return and ⌘C use it instead of the item, and Esc closes only it.
+    private func handleAIResultKey(
+        _ event: NSEvent, flags: NSEvent.ModifierFlags, in panel: FloatingPanel, dismiss: () -> Void
+    ) -> Bool {
+        switch Int(event.keyCode) {
+        case kVK_Return, kVK_ANSI_KeypadEnter:
+            viewModel.pasteAIResult(dismiss: dismiss)
+            return true
+        case kVK_Escape:
+            viewModel.ai.close()
+            return true
+        default:
+            break
+        }
+        if flags == .command, event.characters?.lowercased() == "c", !Self.hasSelectedText(panel.firstResponder) {
+            viewModel.copyAIResult(dismiss: dismiss)
+            return true
+        }
+        // Any other key goes back to the list, except shortcuts such as ⌘A for the result's text.
+        if !flags.contains(.command) { viewModel.ai.close() }
         return false
     }
 

@@ -21,6 +21,10 @@ final class ClipItem: Identifiable, Codable, Equatable {
     var html: Data?
     /// Text read from an image; nil until it has been scanned, "" when none was found.
     var imageText: String?
+    /// Title made by the on-device model; nil until it has been tried, "" when it had none.
+    var autoTitle: String?
+    /// Everyday words for what the item is about, used by search.
+    var searchWords: [String]?
     /// File name under `imagesFolder` once image bytes are offloaded (keeps RAM and JSON small).
     var imageFile: String?
     /// Byte count of the image payload for cheap comparison without reading disk.
@@ -141,10 +145,29 @@ final class ClipItem: Identifiable, Codable, Equatable {
         }
     }
 
-    /// Title shown in the list row (customName if set, otherwise previewText).
+    /// Title shown in the list row: the user's name, a made title where the text doesn't fit, or the text.
     var displayTitle: String {
         if let customName, !customName.isEmpty { return customName }
+        if let shownAutoTitle { return shownAutoTitle }
         return previewText
+    }
+
+    /// The made title, only for items whose own text says little in one line.
+    var shownAutoTitle: String? {
+        guard let autoTitle, !autoTitle.isEmpty else { return nil }
+        switch type {
+        case .image: return autoTitle
+        case .text, .rtf:
+            let text = (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return text.count > 80 || text.contains(where: \.isNewline) ? autoTitle : nil
+        case .url, .file, .color: return nil
+        }
+    }
+
+    /// Everything about the item that search by meaning looks at.
+    var searchableText: String {
+        ([customName, autoTitle, searchWords?.joined(separator: " "), note, sourceApp, previewText, imageText] as [String?])
+            .compactMap { $0 }.joined(separator: "\n")
     }
 
     /// Checks if another item has the exact same clipboard content.

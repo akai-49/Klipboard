@@ -47,9 +47,11 @@ final class ImageTextTests: XCTestCase {
         XCTAssertNotNil(item.imageFile, "saved images go through the helper")
         let missing = folder.appendingPathComponent("missing")
 
-        await ImageTextScanner(store: saved, pause: .zero, helper: missing).scan()?.value
+        let scanner = ImageTextScanner(store: saved, pause: .zero, helper: missing)
+        await scanner.scan()?.value
 
         XCTAssertNil(item.imageText)
+        XCTAssertNotNil(scanner.scan(), "tried again")
         saved.waitForDisk()
     }
 

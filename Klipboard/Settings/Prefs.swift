@@ -18,6 +18,8 @@ enum Prefs {
         static let isPaused = "isPaused"
         static let saveScreenshots = "saveScreenshots"
         static let searchImageText = "searchImageText"
+        static let aiActions = "aiActions"
+        static let autoTitles = "autoTitles"
         static let keepFileCopies = "keepFileCopies"
         static let maxFileCopyMB = "maxFileCopyMB"
         static let panelWidth = "panelWidth"
@@ -57,6 +59,8 @@ enum Prefs {
             Key.isPaused: false,
             Key.saveScreenshots: true,
             Key.searchImageText: true,
+            Key.aiActions: true,
+            Key.autoTitles: true,
             Key.keepFileCopies: true,
             Key.maxFileCopyMB: Default.maxFileCopyMB,
             Key.panelWidth: Default.panelWidth,
@@ -93,6 +97,8 @@ enum Prefs {
     static var maxFileCopyBytes: Int { max(0, defaults.integer(forKey: Key.maxFileCopyMB)) * 1024 * 1024 }
     static var saveScreenshots: Bool { defaults.bool(forKey: Key.saveScreenshots) }
     static var searchImageText: Bool { defaults.bool(forKey: Key.searchImageText) }
+    static var aiActions: Bool { defaults.bool(forKey: Key.aiActions) }
+    static var autoTitles: Bool { defaults.bool(forKey: Key.autoTitles) }
     static var panelWidth: CGFloat {
         get {
             let val = defaults.double(forKey: Key.panelWidth)

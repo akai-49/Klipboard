@@ -9,6 +9,8 @@ struct ClipboardRowView: View {
     }()
 
     let item: ClipItem
+    /// Passed in so the row redraws when the title changes on the same item.
+    let title: String
     let isSelected: Bool
     var shortcutLabel: String? = nil
 
@@ -16,7 +18,7 @@ struct ClipboardRowView: View {
         HStack(spacing: 10) {
             thumbnail
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.displayTitle)
+                Text(title)
                     .lineLimit(1)
                     .font(.system(size: 13))
                 HStack(spacing: 4) {

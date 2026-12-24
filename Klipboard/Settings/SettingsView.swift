@@ -18,6 +18,8 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gearshape") }
             ShortcutSettings(onRecordingChange: onRecordingChange)
                 .tabItem { Label("Shortcuts", systemImage: "keyboard") }
+            AISettings()
+                .tabItem { Label("AI", systemImage: "sparkles") }
             PrivacySettings()
                 .tabItem { Label("Privacy", systemImage: "hand.raised") }
             SnippetSettings(store: snippets)

@@ -52,6 +52,8 @@ final class ImageTextScanner {
     private let pause: Duration
     private let helper: URL?
     private var task: Task<Void, Never>?
+    /// Called after each image, so it can be titled.
+    var onRead: (() -> Void)?
 
     init(store: ClipboardStore, pause: Duration = .milliseconds(500), helper: URL? = Bundle.main.executableURL) {
         self.store = store
@@ -99,6 +101,7 @@ final class ImageTextScanner {
         guard !Task.isCancelled, let text else { return false }
         item.imageText = text
         store.save()
+        onRead?()
         return true
     }
 }

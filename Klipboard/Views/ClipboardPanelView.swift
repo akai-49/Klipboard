@@ -29,10 +29,17 @@ enum PanelLayout {
 
 struct ClipboardPanelView: View {
     @ObservedObject var viewModel: ClipboardViewModel
+    @ObservedObject private var ai: AIActions
     let dismiss: () -> Void
     @FocusState private var isSearchFocused: Bool
     @AppStorage(Prefs.Key.quickPasteModifier) private var quickPasteModifier = ModifierChoice.command.rawValue
     @AppStorage(Prefs.Key.plainTextModifier) private var plainTextModifier = ModifierChoice.shift.rawValue
+
+    init(viewModel: ClipboardViewModel, dismiss: @escaping () -> Void) {
+        self.viewModel = viewModel
+        self.ai = viewModel.ai
+        self.dismiss = dismiss
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -55,12 +62,17 @@ struct ClipboardPanelView: View {
                     if viewModel.entries.isEmpty {
                         emptyState
                     } else {
+                        if viewModel.showsRelated {
+                            Text("No exact matches. Showing related items.")
+                                .font(.caption).foregroundStyle(.secondary)
+                                .padding(.top, 8)
+                        }
                         list
                     }
                 }
                 .frame(width: listWidth)
 
-                PreviewPane(entry: viewModel.selectedEntry)
+                preview
                     .frame(width: previewWidth)
             }
         }
@@ -79,6 +91,29 @@ struct ClipboardPanelView: View {
         }
         .onChange(of: viewModel.searchText) { viewModel.selectedIndex = 0 }
         .onChange(of: viewModel.filter) { viewModel.selectedIndex = 0 }
+    }
+
+    @ViewBuilder
+    private var preview: some View {
+        if let request = ai.request {
+            AIResultView(
+                request: request,
+                ai: ai,
+                paste: { viewModel.pasteAIResult(dismiss: dismiss) },
+                copy: { viewModel.copyAIResult(dismiss: dismiss) }
+            )
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                PreviewPane(entry: viewModel.selectedEntry)
+                if let entry = viewModel.selectedEntry, entry.text != nil, ai.isReady || !ai.languages.isEmpty {
+                    HStack { AIMenus(entry: entry, ai: ai, onCustom: promptCustomAction) }
+                        .controlSize(.small)
+                        .fixedSize()
+                        .padding([.horizontal, .bottom], 14)
+                }
+            }
+            .overlay(alignment: .leading) { Divider() }
+        }
     }
 
     private var list: some View {
@@ -112,7 +147,7 @@ struct ClipboardPanelView: View {
         let badge = index < 9 ? "\(quickModifier.symbol)\(index + 1)" : nil
         switch entry {
         case .clip(let item):
-            ClipboardRowView(item: item, isSelected: isSelected, shortcutLabel: badge)
+            ClipboardRowView(item: item, title: item.displayTitle, isSelected: isSelected, shortcutLabel: badge)
         case .snippet(let snippet):
             SnippetRowView(snippet: snippet, isSelected: isSelected, shortcutLabel: badge)
         }
@@ -136,6 +171,7 @@ struct ClipboardPanelView: View {
     }
 
     private var emptyMessage: String {
+        if viewModel.isFindingRelated { return "Looking for related items…" }
         if !viewModel.searchText.isEmpty { return "No matches" }
         switch viewModel.filter {
         case .all: return Prefs.isPaused ? "Klipboard is paused" : "No clipboard history yet"
@@ -169,6 +205,10 @@ struct ClipboardPanelView: View {
         case .snippet:
             EmptyView()
         }
+        if entry.text != nil {
+            Divider()
+            AIMenus(entry: entry, ai: ai, onCustom: promptCustomAction)
+        }
         Divider()
         Button("Delete", role: .destructive) { viewModel.delete(entry) }
     }
@@ -184,7 +224,8 @@ struct ClipboardPanelView: View {
     /// Only a real mouse move selects: rows scrolling under a still cursor must not steal keyboard selection.
     private func hover(index: Int, hovering: Bool) {
         let location = NSEvent.mouseLocation
-        guard hovering, location != Self.lastHoverLocation else { return }
+        // The mouse crosses the list on its way to the result's buttons.
+        guard ai.request == nil, hovering, location != Self.lastHoverLocation else { return }
         Self.lastHoverLocation = location
         viewModel.selectedIndex = index
     }
@@ -194,6 +235,14 @@ struct ClipboardPanelView: View {
             guard let text else { return }
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             viewModel.setCustomName(trimmed.isEmpty ? nil : trimmed, for: item)
+        }
+    }
+
+    private func promptCustomAction(for entry: PanelEntry) {
+        guard let text = entry.text else { return }
+        promptTextInput(title: "Custom AI Action", message: "What should the AI do with this text? For example: turn it into a to-do list.", initialValue: nil) { request in
+            let request = request?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !request.isEmpty { ai.run(.custom(request), on: text, source: entry.title) }
         }
     }
 

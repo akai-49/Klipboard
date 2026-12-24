@@ -33,6 +33,28 @@ enum PanelEntry: Identifiable {
         case .snippet(let snippet): return snippet.id
         }
     }
+
+    /// Text the AI and translation menus work on.
+    var text: String? {
+        let text: String?
+        switch self {
+        case .clip(let item):
+            switch item.type {
+            case .text, .rtf, .url: text = item.text
+            case .image: text = item.imageText
+            case .file, .color: text = nil
+            }
+        case .snippet(let snippet): text = snippet.text
+        }
+        return text?.isEmpty == false ? text : nil
+    }
+
+    var title: String {
+        switch self {
+        case .clip(let item): return item.displayTitle
+        case .snippet(let snippet): return snippet.name
+        }
+    }
 }
 
 @MainActor
@@ -56,6 +78,13 @@ final class ClipboardViewModel: ObservableObject {
     var onAccessibilityNeeded: (() -> Void)?
 
     let snippets: SnippetStore
+    let ai: AIActions
+    /// Whether the shown items are related to the search instead of containing it.
+    @Published private(set) var showsRelated = false
+    @Published private(set) var isFindingRelated = false
+    private var related: (search: String, ids: [UUID])?
+    private var relatedTask: (search: String, task: Task<Void, Never>)?
+    private let labeler: ItemLabeler
     private let store: ClipboardStore
     private let monitor = PasteboardMonitor()
     private let screenshots = ScreenshotWatcher()
@@ -75,15 +104,19 @@ final class ClipboardViewModel: ObservableObject {
         #endif
     }
 
-    init(store: ClipboardStore, snippets: SnippetStore, startMonitoring: Bool? = nil) {
+    init(store: ClipboardStore, snippets: SnippetStore, startMonitoring: Bool? = nil, textModel: TextModel = .onDevice) {
         self.store = store
         self.snippets = snippets
         imageText = ImageTextScanner(store: store)
+        ai = AIActions(model: textModel)
+        labeler = ItemLabeler(store: store, model: textModel)
         snippets.$snippets
             .sink { [weak self] list in self?.updateEntries(snippets: list) }
             .store(in: &cancellables)
         applyRetention()
         items = store.fetchAll()
+        labeler.onChange = { [weak self, store] in self?.items = store.fetchAll() }
+        imageText.onRead = { [weak self] in self?.applyAutoTitleSetting() }
         let shouldMonitor = startMonitoring ?? !Self.isRunningTests
         if shouldMonitor {
             monitor.onNewItem = { [weak self] item in
@@ -96,6 +129,7 @@ final class ClipboardViewModel: ObservableObject {
             }
             applyScreenshotSetting()
             applyImageTextSetting()
+            applyAutoTitleSetting()
             retentionTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.applyRetention() }
             }
@@ -108,12 +142,14 @@ final class ClipboardViewModel: ObservableObject {
         let list = list ?? snippets.snippets
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         var clips = items.filter(filter.matches)
+        let candidates = clips
         if !query.isEmpty {
             clips = clips.filter {
                 $0.previewText.lowercased().contains(query) ||
                 ($0.customName?.lowercased().contains(query) ?? false) ||
                 ($0.note?.lowercased().contains(query) ?? false) ||
                 ($0.imageText?.lowercased().contains(query) ?? false) ||
+                ($0.shownAutoTitle?.lowercased().contains(query) ?? false) ||
                 ($0.sourceApp?.lowercased().contains(query) ?? false)
             }
         }
@@ -124,9 +160,61 @@ final class ClipboardViewModel: ObservableObject {
         case .all where !query.isEmpty: matchingSnippets = list.filter { $0.matches(query) }
         default: matchingSnippets = []
         }
+        if clips.isEmpty, matchingSnippets.isEmpty, query.count >= 3 {
+            clips = relatedClips(to: query, in: candidates)
+        } else {
+            stopFindingRelated()
+        }
         entries = matchingSnippets.map(PanelEntry.snippet) + clips.map(PanelEntry.clip)
         clampSelection()
     }
+
+    // MARK: Search by meaning
+
+    /// Clips found for this search, or none while they are being looked for.
+    private func relatedClips(to query: String, in candidates: [ClipItem]) -> [ClipItem] {
+        let search = "\(filter.rawValue) \(query)"
+        if let related, related.search == search {
+            let byID = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, $0) })
+            let clips = related.ids.compactMap { byID[$0] }
+            showsRelated = !clips.isEmpty
+            return clips
+        }
+        showsRelated = false
+        if relatedTask?.search != search, !candidates.isEmpty { findRelated(query, search: search, in: candidates) }
+        return []
+    }
+
+    private func findRelated(_ query: String, search: String, in candidates: [ClipItem]) {
+        relatedTask?.task.cancel()
+        isFindingRelated = true
+        let documents = candidates.prefix(MeaningSearch.limit).map {
+            MeaningSearch.Document(id: $0.id, createdAt: $0.createdAt, text: $0.searchableText)
+        }
+        let model = ai.model
+        relatedTask = (search, Task { [weak self] in
+            // Wait for a pause in typing.
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            let ids = await Task.detached { await MeaningSearch.find(query, in: documents, model: model) }.value
+            guard !Task.isCancelled, let self else { return }
+            self.related = (search, ids)
+            self.relatedTask = nil
+            self.isFindingRelated = false
+            self.updateEntries()
+        })
+    }
+
+    private func stopFindingRelated() {
+        relatedTask?.task.cancel()
+        relatedTask = nil
+        related = nil
+        if isFindingRelated { isFindingRelated = false }
+        if showsRelated { showsRelated = false }
+    }
+
+    /// For tests: waits until the current search by meaning is done.
+    func waitForRelated() async { await relatedTask?.task.value }
 
     /// Re-reads settings that affect history (limit, auto-delete, check interval).
     func applySettings() {
@@ -136,6 +224,7 @@ final class ClipboardViewModel: ObservableObject {
         monitor.applyInterval()
         applyScreenshotSetting()
         applyImageTextSetting()
+        applyAutoTitleSetting()
         items = store.fetchAll()
     }
 
@@ -146,6 +235,11 @@ final class ClipboardViewModel: ObservableObject {
     private func applyImageTextSetting() {
         guard !Self.isRunningTests else { return }
         if Prefs.searchImageText { imageText.scan() } else { imageText.forget() }
+    }
+
+    private func applyAutoTitleSetting() {
+        guard !Self.isRunningTests else { return }
+        if Prefs.autoTitles { labeler.scan() } else { labeler.forget() }
     }
 
     private func applyRetention() {
@@ -163,7 +257,7 @@ final class ClipboardViewModel: ObservableObject {
         }
         store.insert(item)
         items = store.fetchAll()
-        if item.type == .image { applyImageTextSetting() }
+        if item.type == .image { applyImageTextSetting() } else { applyAutoTitleSetting() }
     }
 
     /// Deletes the entry; `undoDelete()` brings it back until the next delete or `finishDelete()`.
@@ -236,6 +330,10 @@ final class ClipboardViewModel: ObservableObject {
     /// Writes the entry to the pasteboard and pastes it into the previously frontmost app.
     func paste(_ entry: PanelEntry, plainText: Bool, dismiss: () -> Void) {
         write(entry, plainText: plainText)
+        pasteWhatWasWritten(dismiss: dismiss)
+    }
+
+    private func pasteWhatWasWritten(dismiss: () -> Void) {
         dismiss()
         // Without permission the item stays on the pasteboard; show the permissions window instead of failing silently.
         guard !WelcomeLogic.shouldPromptOnPaste(isAccessibilityTrusted: PasteboardWriter.isAccessibilityTrusted) else {
@@ -256,10 +354,25 @@ final class ClipboardViewModel: ObservableObject {
     /// Copies the text that was read from an image.
     func copyImageText(of item: ClipItem, dismiss: () -> Void) {
         guard let text = item.imageText, !text.isEmpty else { return }
+        copy(text: text, dismiss: dismiss)
+    }
+
+    private func copy(text: String, dismiss: () -> Void) {
         monitor.ignoreNextChange = true
         PasteboardWriter.writeString(text)
         dismiss()
         _ = onRestoreFocus?()
+    }
+
+    func copyAIResult(dismiss: () -> Void) {
+        if let text = ai.result { copy(text: text, dismiss: dismiss) }
+    }
+
+    func pasteAIResult(dismiss: () -> Void) {
+        guard let text = ai.result else { return }
+        monitor.ignoreNextChange = true
+        PasteboardWriter.writeString(text)
+        pasteWhatWasWritten(dismiss: dismiss)
     }
 
     private func write(_ entry: PanelEntry, plainText: Bool, to pasteboard: NSPasteboard = .general) {
