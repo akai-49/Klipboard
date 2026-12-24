@@ -9,6 +9,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         coordinator.start()
     }
 
+    /// Saving happens in the background; without this, quitting right after a change could lose it.
+    func applicationWillTerminate(_ notification: Notification) {
+        coordinator.store.waitForDisk()
+    }
+
     /// Accessory apps have no visible menu bar, but text fields still need its
     /// key equivalents for ⌘C/⌘V/⌘A/⌘Z (search field, Settings, snippet editor).
     private static func makeEditMenu() -> NSMenu {

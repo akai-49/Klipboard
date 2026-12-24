@@ -175,7 +175,7 @@ final class ClipboardViewModel: ObservableObject {
     private func relatedClips(to query: String, in candidates: [ClipItem]) -> [ClipItem] {
         let search = "\(filter.rawValue) \(query)"
         if let related, related.search == search {
-            let byID = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, $0) })
+            let byID = Dictionary(candidates.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             let clips = related.ids.compactMap { byID[$0] }
             showsRelated = !clips.isEmpty
             return clips
@@ -358,8 +358,7 @@ final class ClipboardViewModel: ObservableObject {
     }
 
     private func copy(text: String, dismiss: () -> Void) {
-        monitor.ignoreNextChange = true
-        PasteboardWriter.writeString(text)
+        monitor.withoutRecording { PasteboardWriter.writeString(text) }
         dismiss()
         _ = onRestoreFocus?()
     }
@@ -370,18 +369,18 @@ final class ClipboardViewModel: ObservableObject {
 
     func pasteAIResult(dismiss: () -> Void) {
         guard let text = ai.result else { return }
-        monitor.ignoreNextChange = true
-        PasteboardWriter.writeString(text)
+        monitor.withoutRecording { PasteboardWriter.writeString(text) }
         pasteWhatWasWritten(dismiss: dismiss)
     }
 
     private func write(_ entry: PanelEntry, plainText: Bool, to pasteboard: NSPasteboard = .general) {
-        monitor.ignoreNextChange = true
-        switch entry {
-        case .clip(let item):
-            PasteboardWriter.write(item, plainText: plainText || Prefs.alwaysPlainText, to: pasteboard)
-        case .snippet(let snippet):
-            PasteboardWriter.writeString(snippet.text, to: pasteboard)
+        monitor.withoutRecording {
+            switch entry {
+            case .clip(let item):
+                PasteboardWriter.write(item, plainText: plainText || Prefs.alwaysPlainText, to: pasteboard)
+            case .snippet(let snippet):
+                PasteboardWriter.writeString(snippet.text, to: pasteboard)
+            }
         }
     }
 
@@ -397,12 +396,13 @@ final class ClipboardViewModel: ObservableObject {
             onAccessibilityNeeded?()
             return
         }
+        // A copy made just now belongs in the stack before it is asked for the next item.
+        monitor.poll()
         guard let item = pasteStack.next() else {
             NSSound.beep()
             return
         }
-        monitor.ignoreNextChange = true
-        PasteboardWriter.write(item, plainText: Prefs.alwaysPlainText)
+        monitor.withoutRecording { PasteboardWriter.write(item, plainText: Prefs.alwaysPlainText) }
         PasteboardWriter.paste(into: nil)
     }
 

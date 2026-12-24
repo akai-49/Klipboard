@@ -84,8 +84,8 @@ final class ClipboardStore {
 
     /// Merges imported items without creating duplicates for already-existing IDs.
     func importItems(_ newItems: [ClipItem], trim: Bool = false) {
-        let existingIDs = Set(items.map(\.id))
-        let additions = newItems.filter { !existingIDs.contains($0.id) }
+        var knownIDs = Set(items.map(\.id))
+        let additions = newItems.filter { knownIDs.insert($0.id).inserted }
         guard !additions.isEmpty else { return }
 
         // Migrate images stored inline by older versions out of the JSON.

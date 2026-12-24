@@ -26,6 +26,23 @@ final class PasteboardMonitorTests: XCTestCase {
         XCTAssertNil(PasteboardMonitor.makeItem(from: pb))
     }
 
+    @MainActor
+    func testOwnWritesAreSkippedButCopiesAroundThemAreKept() {
+        let pb = scratchPasteboard()
+        func copy(_ text: String) { pb.clearContents(); pb.setString(text, forType: .string) }
+        let monitor = PasteboardMonitor(pasteboard: pb)
+        var recorded: [String?] = []
+        monitor.onNewItem = { recorded.append($0.text) }
+
+        copy("just before")
+        monitor.withoutRecording { copy("pasted by Klipboard") }
+        monitor.poll()
+        copy("just after")
+        monitor.poll()
+
+        XCTAssertEqual(recorded, ["just before", "just after"])
+    }
+
     func testDetectsURL() {
         let pb = scratchPasteboard()
         pb.clearContents()

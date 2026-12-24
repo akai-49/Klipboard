@@ -85,17 +85,21 @@ enum HistoryArchiver {
             }
         }
 
-        // 5. Package as zip via ditto
-        if fm.fileExists(atPath: destinationURL.path) {
-            try? fm.removeItem(at: destinationURL)
-        }
+        // 5. Package as zip via ditto. An older backup is replaced only once the new one is complete.
+        let partial = destinationURL.appendingPathExtension("partial")
+        defer { try? fm.removeItem(at: partial) }
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
-        proc.arguments = ["-c", "-k", staging.path, destinationURL.path]
+        proc.arguments = ["-c", "-k", staging.path, partial.path]
         try proc.run()
         proc.waitUntilExit()
         guard proc.terminationStatus == 0 else {
             throw HistoryArchiveError.exportFailed("Failed to create archive (status \(proc.terminationStatus))")
+        }
+        if fm.fileExists(atPath: destinationURL.path) {
+            _ = try fm.replaceItemAt(destinationURL, withItemAt: partial)
+        } else {
+            try fm.moveItem(at: partial, to: destinationURL)
         }
     }
 

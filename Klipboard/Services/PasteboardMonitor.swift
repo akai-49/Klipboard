@@ -6,18 +6,16 @@ import UniformTypeIdentifiers
 /// Task-allocation overhead on idle ticks.
 @MainActor
 final class PasteboardMonitor {
-    private let pasteboard = NSPasteboard.general
+    private let pasteboard: NSPasteboard
     private var lastChangeCount: Int
     private var timer: Timer?
     private let launchExecutableInode: UInt64?
     var onNewItem: ((ClipItem) -> Void)?
 
-    /// Skips the next capture, e.g. right after we write our own paste-back.
-    var ignoreNextChange = false
-
     private var interval: TimeInterval = 0
 
-    init() {
+    init(pasteboard: NSPasteboard = .general) {
+        self.pasteboard = pasteboard
         lastChangeCount = pasteboard.changeCount
         launchExecutableInode = Self.currentExecutableInode()
     }
@@ -55,7 +53,15 @@ final class PasteboardMonitor {
         timer = nil
     }
 
-    private func poll() {
+    /// Runs `write`, which puts Klipboard's own content on the clipboard, without recording it.
+    /// Anything the user copied since the last check is recorded first, so it isn't lost.
+    func withoutRecording(_ write: () -> Void) {
+        poll()
+        write()
+        lastChangeCount = pasteboard.changeCount
+    }
+
+    func poll() {
         #if DEBUG
         // Dev convenience: quit when the binary is rebuilt. Release builds keep running across updates.
         if let expectedInode = launchExecutableInode,
@@ -68,10 +74,6 @@ final class PasteboardMonitor {
         guard currentCount != lastChangeCount else { return }
         lastChangeCount = currentCount
 
-        if ignoreNextChange {
-            ignoreNextChange = false
-            return
-        }
         // changeCount is already consumed, so copies made while paused are never recorded later.
         guard !Prefs.isPaused else { return }
         guard let item = Self.makeItem(from: pasteboard) else { return }

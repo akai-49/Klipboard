@@ -138,4 +138,32 @@ final class HistorySafetyTests: XCTestCase {
         XCTAssertTrue(model.undoDelete())
         XCTAssertEqual(snippets.snippets.map(\.name), names)
     }
+
+    // MARK: Backups
+
+    func testImportingRepeatedItemsKeepsOne() {
+        let store = makeStore()
+        let item = ClipItem(type: .text, text: "twice in the backup")
+        store.importItems([item, item])
+        XCTAssertEqual(store.fetchAll().count, 1)
+    }
+
+    func testExportReplacesOldBackupOnlyWhenItSucceeds() throws {
+        let backup = folder.appendingPathComponent("backup.klipboard")
+        let old = Data("old backup".utf8)
+        try old.write(to: backup)
+        func export() throws {
+            try HistoryArchiver.exportArchive(items: [ClipItem(type: .text, text: "a")], snippets: [], imagesFolder: folder, filesFolder: folder, to: backup)
+        }
+        // A folder in the way makes writing the new backup fail.
+        let blocker = backup.appendingPathExtension("partial")
+        try FileManager.default.createDirectory(at: blocker.appendingPathComponent("x"), withIntermediateDirectories: true)
+        XCTAssertThrowsError(try export())
+        XCTAssertEqual(try Data(contentsOf: backup), old)
+
+        try? FileManager.default.removeItem(at: blocker)
+        try export()
+        XCTAssertEqual(try Data(contentsOf: backup).prefix(2), Data("PK".utf8))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: blocker.path))
+    }
 }
