@@ -715,6 +715,7 @@
           </div>
 
           <p class="meta-note">Free and open source. Requires macOS 14 Sonoma or later on Apple Silicon or Intel Macs.</p>
+          <p class="meta-note"><a id="github-stats" href="https://github.com/akai-49/Klipboard">Star Klipboard on GitHub</a></p>
         </div>
 
         <div class="hero-media">
@@ -1034,6 +1035,26 @@
         });
       });
     });
+
+    // Live numbers from GitHub. If it can't be reached, the plain link stays.
+    (async function() {
+      var api = 'https://api.github.com/repos/akai-49/Klipboard';
+      var get = async function(url) {
+        var response = await fetch(url);
+        if (!response.ok) throw new Error(response.status);
+        return response.json();
+      };
+      var count = function(n, word) { return n.toLocaleString('en') + ' ' + word + (n === 1 ? '' : 's'); };
+      try {
+        // Only the newest 100 releases are counted.
+        var [repo, releases] = await Promise.all([get(api), get(api + '/releases?per_page=100')]);
+        var downloads = releases.flatMap(function(r) { return r.assets; })
+          .filter(function(a) { return a.name.endsWith('.dmg'); })
+          .reduce(function(sum, a) { return sum + a.download_count; }, 0);
+        document.getElementById('github-stats').textContent =
+          count(downloads, 'download') + ' and ' + count(repo.stargazers_count, 'star') + ' on GitHub';
+      } catch (error) {}
+    })();
   </script>
 </body>
 </html>
