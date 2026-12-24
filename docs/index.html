@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Klipboard - Clipboard history for Mac</title>
-  <meta name="description" content="A lightweight clipboard manager for macOS. Remembers text, images, links and files, with quick search and a Spotlight-style panel. Free and private." />
+  <meta name="description" content="A lightweight clipboard manager for macOS. Remembers text, images, links and files, with quick search, on-device AI and a Spotlight-style panel. Free and private." />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -398,7 +398,7 @@
 
     @media (min-width: 900px) {
       .features-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 36px;
       }
     }
@@ -750,6 +750,17 @@
           </div>
 
           <div class="feature-col">
+            <h3>AI on your Mac</h3>
+            <ul>
+              <li><strong>AI actions</strong>: Right-click text, or an image with text in it, to fix grammar, make it professional, shorten it, summarize it, or type your own request. You see the result before you paste it.</li>
+              <li><strong>Translate</strong>: Right-click any text to translate it. macOS may ask to download a language the first time.</li>
+              <li><strong>Automatic titles</strong>: Long text and images get a short title, so they are easier to spot. Can be turned off in Settings.</li>
+              <li><strong>Search by meaning</strong>: When nothing matches exactly, Klipboard shows related items. Try &ldquo;that invoice from last week&rdquo;.</li>
+              <li><strong>What it needs</strong>: AI actions and automatic titles need macOS 26 or later on Apple silicon, with Apple Intelligence turned on. Translate needs macOS 15 or later.</li>
+            </ul>
+          </div>
+
+          <div class="feature-col">
             <h3>What it keeps</h3>
             <ul>
               <li><strong>All clip types</strong>: Remembers plain text, rich text, links, images, colors, and files. Multiple files copied together are kept as a single history item.</li>
@@ -774,7 +785,7 @@
               <li><strong>Undo a delete</strong>: Press <kbd>⌘Z</kbd> to bring back the last item you deleted, until you close the panel.</li>
               <li><strong>Clear history</strong>: Clear your history from the menu bar anytime, with an option to keep your pinned and favorite items intact.</li>
               <li><strong>Backup and restore</strong>: Export history, snippets, and cached files into a single <kbd>.klipboard</kbd> archive, or import one from Settings.</li>
-              <li><strong>Offline by design</strong>: No network requests, accounts, or telemetry. All data stays locally on your Mac in <code>~/Library/Application Support/Klipboard/</code>.</li>
+              <li><strong>Stays on your Mac</strong>: Your clipboard is kept in <code>~/Library/Application Support/Klipboard/</code> and never sent anywhere. No accounts or telemetry. Klipboard goes online only to check for updates, and macOS may download a language for Translate.</li>
             </ul>
           </div>
         </div>
@@ -806,6 +817,10 @@
                   <tr>
                     <td class="col-tab">Privacy</td>
                     <td>Password manager exclusion, ignored applications list, maximum text size, maximum image size, and clipboard polling frequency.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-tab">AI</td>
+                    <td>AI actions and automatic titles.</td>
                   </tr>
                   <tr>
                     <td class="col-tab">Snippets</td>
@@ -968,7 +983,7 @@
           <div class="install-card">
             <h3>Build from source</h3>
             <p>
-              Requires macOS 14.0 or later and Xcode Command Line Tools (<code>xcode-select --install</code>). Clone the repository from <a href="https://github.com/akai-49/Klipboard">GitHub</a> and run:
+              Requires Xcode 26 or later, or its Command Line Tools (<code>xcode-select --install</code>). Clone the repository from <a href="https://github.com/akai-49/Klipboard">GitHub</a> and run:
             </p>
             <div class="terminal-row">
               <code>./build-release.sh</code>
@@ -984,7 +999,9 @@
           <li>macOS 14.0 Sonoma or later</li>
           <li>Universal binary running natively on Apple Silicon and Intel Macs</li>
           <li>Memory: approximately 40 MB of RAM</li>
-          <li>Completely offline, no telemetry or network traffic</li>
+          <li>AI actions and automatic titles: macOS 26 or later on Apple silicon, with Apple Intelligence turned on</li>
+          <li>Translate: macOS 15 or later</li>
+          <li>No accounts or telemetry; goes online only for updates and translation languages</li>
         </ul>
       </section>
     </main>

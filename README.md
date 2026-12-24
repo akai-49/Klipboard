@@ -27,6 +27,15 @@
 - **Instant preview** side by side: full text, full-size images, Quick Look for files, notes, and hex/RGB for colors. Updates immediately as you select or hover items.
 - **Resizable panel**: Drag any edge to resize the panel. Klipboard remembers your preferred size across launches.
 
+### AI on your Mac
+Your clipboard is not sent anywhere. AI can make mistakes, so you always see the result before you paste it, and the original is never changed.
+- **AI actions**: right-click text, or an image with text in it → *AI* → *Fix Grammar*, *Make Professional*, *Shorten*, *Summarize*, or *Custom…* for your own request. Press **`↩`** to paste the result, **`⌘C`** to copy it or **`Esc`** to go back.
+- **Translate**: right-click → *Translate*. macOS may ask to download a language the first time.
+- **Automatic titles**: long text and images get a short title. On by default for your newest 200 items; paused in Low Power Mode.
+- **Search by meaning**: when nothing matches exactly, Klipboard shows related items. Try "that invoice from last week". Time phrases work in English.
+
+AI actions and automatic titles need macOS 26 or later on Apple silicon, with Apple Intelligence turned on. Translate needs macOS 15 or later. Search by meaning works on every Mac, but finds more with automatic titles on.
+
 ### What it remembers
 - Plain text, rich text (including formatting copied from web pages), links, images, colors, and **files & folders**. Copying several files keeps them together as one item.
 - **Screenshots** saved as files (`⌘⇧3`, `⌘⇧4`, `⌘⇧5`) are added automatically (can be turned off).
@@ -48,7 +57,7 @@ Turn on **Paste Stack** from the menu bar, copy several things, then press **`�
 - **Undo a delete** with **`⌘Z`** until you close the panel.
 - **Clear History** from the menu bar, optionally keeping pinned and favorite items.
 - **Damaged history is kept**: if the saved history can't be read, it is set aside with its images and files instead of being overwritten.
-- 100% offline. Everything stays in `~/Library/Application Support/Klipboard/`.
+- **Your clipboard stays on your Mac**, in `~/Library/Application Support/Klipboard/`. No accounts or telemetry. Klipboard goes online only to check for updates, and macOS may download a language for Translate.
 
 ### Always there, barely noticeable
 Starts at login, stays out of the Dock, updates automatically in the background, and keeps your history across restarts. Uses about 40 MB of memory and close to 0% CPU while idle.
@@ -61,6 +70,7 @@ Every limit and shortcut is in **Settings** (menu-bar icon → **Settings** or `
 | **General** | History size, auto-delete, save screenshots, search text in images, keep copies of copied files (size limit), always paste plain text, plain-text and quick-paste modifier keys, automatic updates, backup export/import (.klipboard), permissions setup |
 | **Shortcuts** | Open Klipboard, Paste Next from Stack, Start/Stop Paste Stack, Pause/Resume Klipboard. Record any key combination |
 | **Privacy** | Password-manager skipping, ignored apps, longest text, largest image, largest item, how often the clipboard is checked |
+| **AI** | AI actions, automatic titles |
 | **Snippets** | Add, edit and delete snippets |
 
 ## Installation
@@ -98,7 +108,7 @@ curl -fsSL https://klipboard-beryl.vercel.app/install.sh | bash
 
 ### Option 4: Build from Source
 
-Requires macOS 14.0+ and Xcode Command Line Tools (`xcode-select --install`).
+Requires Xcode 26 or later, or its Command Line Tools (`xcode-select --install`).
 
 ```bash
 ./build-release.sh
