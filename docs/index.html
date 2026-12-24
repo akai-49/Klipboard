@@ -1,1042 +1,475 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Klipboard - Clipboard history for Mac</title>
   <meta name="description" content="A lightweight clipboard manager for macOS. Remembers text, images, links and files, with quick search, on-device AI and a Spotlight-style panel. Free and private." />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Zilla+Slab:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fbf9f5;
-      --surface: #ffffff;
-      --surface-subtle: #f4efe6;
-      --text: #1a1917;
-      --text-secondary: #57534a;
-      --text-muted: #878278;
-      --border: #e5ded3;
-      --border-strong: #cac1b3;
-      --accent: #1e5bb8;
-      --accent-hover: #14438b;
-      --code-bg: #f2ece2;
-      --code-border: #ded5c7;
-      --kbd-bg: #ffffff;
-      --kbd-border: #cfc6b8;
-      --kbd-text: #1a1917;
-      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-      --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      color-scheme: light;
+      --ink: #1c1a17;
+      --pen: #1238a8;
+      --red: #b3261e;
+      --desk: #2b7463;
+      --line: #b9c4d8;
+      --slab: "Zilla Slab", Rockwell, Georgia, serif;
+      --hand: Kalam, "Bradley Hand", cursive;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+      --side: clamp(18px, 5vw, 72px);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #181716;
-        --surface: #201f1d;
-        --surface-subtle: #272522;
-        --text: #ece8df;
-        --text-secondary: #a39e94;
-        --text-muted: #747067;
-        --border: #32302b;
-        --border-strong: #45423b;
-        --accent: #6aa3f8;
-        --accent-hover: #8cbcfc;
-        --code-bg: #22201d;
-        --code-border: #36342e;
-        --kbd-bg: #262421;
-        --kbd-border: #423f38;
-        --kbd-text: #ece8df;
-      }
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
-      overflow-x: hidden;
-    }
+    * { box-sizing: border-box; min-width: 0; }
 
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 15.5px;
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-
-    /* Full-width Header */
-    .site-header {
-      width: 100%;
-      border-bottom: 1px solid var(--border);
-      background-color: var(--bg);
-    }
-
-    .header-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 18px 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .brand img {
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      display: block;
-    }
-
-    .brand-title {
-      font-size: 16.5px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 13.5px;
-    }
-
-    .nav-links a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--accent);
-    }
-
-    .nav-download {
-      font-weight: 500;
-      color: var(--text) !important;
-      border: 1px solid var(--border-strong);
-      padding: 4px 11px;
-      border-radius: 5px;
-      background: var(--surface);
-      transition: border-color 0.15s ease;
-    }
-
-    .nav-download:hover {
-      border-color: var(--accent);
-    }
-
-    /* Main Container */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 44px 32px 88px;
-    }
-
-    /* Headings */
-    h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(2.2rem, 3.8vw, 3.2rem);
-      font-weight: 500;
-      line-height: 1.16;
-      letter-spacing: -0.015em;
-      color: var(--text);
-      margin-bottom: 14px;
-    }
-
-    h2 {
-      font-family: var(--font-serif);
-      font-size: 1.7rem;
-      font-weight: 500;
-      line-height: 1.25;
-      color: var(--text);
-      margin-top: 52px;
-      margin-bottom: 14px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-    }
-
-    h3 {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text);
-      margin-top: 24px;
-      margin-bottom: 8px;
-    }
-
-    p {
-      color: var(--text-secondary);
-      margin-bottom: 14px;
-    }
-
-    p.lead {
-      font-size: 17px;
-      line-height: 1.55;
-      color: var(--text);
-      margin-bottom: 20px;
-    }
-
-    a {
-      color: var(--accent);
-      text-decoration: underline;
-      text-underline-offset: 2.5px;
-    }
-
-    a:hover {
-      color: var(--accent-hover);
-    }
-
-    ul, ol {
-      color: var(--text-secondary);
-      margin: 10px 0 16px;
-      padding-left: 20px;
-    }
-
-    li {
-      margin-bottom: 8px;
-      line-height: 1.55;
-    }
-
-    li strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    kbd {
-      font-family: var(--font-mono);
-      font-size: 0.85em;
-      background: var(--kbd-bg);
-      color: var(--kbd-text);
-      border: 1px solid var(--kbd-border);
-      border-bottom-width: 2px;
-      border-radius: 4px;
-      padding: 1px 5px;
-      display: inline-block;
-      line-height: 1.35;
-      vertical-align: baseline;
-      white-space: nowrap;
-    }
-
-    /* Hero section */
-    .hero {
-      display: block;
-      margin-bottom: 16px;
-    }
-
-    .hero-content {
-      min-width: 0;
-    }
-
-    .hero-media {
-      min-width: 0;
-    }
-
-    .hero-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin: 20px 0 12px;
-    }
-
-    .hero-secondary-text {
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-
-    .btn-download {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--text);
-      color: var(--bg);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 14px;
-      padding: 9px 16px;
-      border-radius: 6px;
-      border: 1px solid var(--text);
-      transition: opacity 0.15s ease;
-    }
-
-    .btn-download:hover {
-      opacity: 0.88;
-      color: var(--bg);
-      text-decoration: none;
-    }
-
-    .terminal-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      border-radius: 6px;
-      padding: 8px 12px;
-      margin: 10px 0 16px;
-      max-width: 100%;
-      box-sizing: border-box;
-    }
-
-    .terminal-row code {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: var(--text);
-      white-space: pre-wrap;
-      word-break: normal;
-      overflow-wrap: anywhere;
-      display: block;
-      min-width: 0;
-      flex: 1 1 auto;
-      padding: 2px 0;
-    }
-
-    .copy-btn {
-      font-family: var(--font-sans);
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      padding: 3px 8px;
-      cursor: pointer;
-      flex-shrink: 0;
-      align-self: center;
-      transition: color 0.15s, border-color 0.15s;
-    }
-
-    .copy-btn:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .meta-note {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 6px;
-      margin-bottom: 20px;
-    }
-
-    figure.shot {
-      margin: 24px 0 32px;
-    }
-
-    figure.shot img,
-    figure.shot video {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      figure.shot img,
-      figure.shot video {
-        box-shadow: 0 4px 22px rgba(0, 0, 0, 0.35);
-      }
-    }
-
-    figure.shot-small {
-      max-width: 440px;
-      margin: 18px 0 24px;
-    }
-
-    figcaption {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 9px;
-      line-height: 1.45;
-    }
-
-    @media (min-width: 1000px) {
-      .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-        gap: 48px;
-        align-items: center;
-        padding: 16px 0 20px;
-      }
-
-      .hero .shot {
-        margin: 0;
-      }
-
-      .meta-note {
-        margin-bottom: 0;
-      }
-    }
-
-    /* Features Grid */
-    .features-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-      margin-top: 20px;
-    }
-
-    @media (min-width: 900px) {
-      .features-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 36px;
-      }
-    }
-
-    .feature-col h3 {
-      margin-top: 0;
-      margin-bottom: 10px;
-      font-size: 15.5px;
-    }
-
-    .feature-col ul {
-      margin-top: 6px;
-    }
-
-    /* Settings section */
-    .settings-block {
-      margin-top: 40px;
-      padding-top: 28px;
-      border-top: 1px solid var(--border);
-    }
-
-    .settings-block h3 {
-      margin-top: 0;
-    }
-
-    .settings-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 28px;
-      align-items: start;
-      margin-top: 16px;
-    }
-
-    @media (min-width: 960px) {
-      .settings-grid {
-        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-        gap: 40px;
-      }
-    }
-
-    .settings-shot-col figure.shot-small {
       margin: 0;
-      max-width: 100%;
+      padding: clamp(14px, 3vw, 40px) clamp(8px, 3vw, 44px) 0;
+      background: var(--desk);
+      color: var(--ink);
+      font: 18px/1.45 var(--slab);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
 
-    /* Shortcuts Grid (2 columns on wide screens) */
-    .shortcuts-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-      margin-top: 16px;
-    }
+    a { color: var(--pen); }
+    a:hover { color: #0b2470; }
+    :focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+    img, video { display: block; max-width: 100%; height: auto; }
+    h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+    h1 { font-size: clamp(38px, 5.6vw, 72px); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+    h2 { font-size: clamp(30px, 4vw, 48px); line-height: 1.05; letter-spacing: -0.015em; text-wrap: balance; }
+    h2 + p { margin-top: 14px; font-size: 21px; max-width: 32em; }
 
-    @media (min-width: 900px) {
-      .shortcuts-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 40px;
-      }
-    }
-
-    /* Tables */
-    table.shortcut-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    table.shortcut-table th {
-      text-align: left;
-      padding: 8px 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border-strong);
-      font-weight: 500;
-    }
-
-    table.shortcut-table td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text-secondary);
-      vertical-align: middle;
-    }
-
-    table.shortcut-table td.col-key {
-      color: var(--text);
-      white-space: nowrap;
-      width: 36%;
-    }
-
-    table.shortcut-table tr:last-child td {
-      border-bottom: 1px solid var(--border-strong);
-    }
-
-    table.settings-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      line-height: 1.5;
-      margin: 4px 0 16px;
-    }
-
-    table.settings-table th {
-      text-align: left;
-      padding: 8px 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border-strong);
-      font-weight: 500;
-    }
-
-    table.settings-table td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text-secondary);
-      vertical-align: top;
-    }
-
-    table.settings-table td.col-tab {
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      width: 24%;
-    }
-
-    table.settings-table tr:last-child td {
-      border-bottom: 1px solid var(--border-strong);
-    }
-
-    /* Install Grid */
-    .install-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-      margin: 16px 0;
-    }
-
-    @media (min-width: 900px) {
-      .install-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 36px;
-      }
-    }
-
-    .install-card {
-      min-width: 0;
-    }
-
-    .install-card h3 {
-      margin-top: 0;
-    }
-
-    .install-direct-section {
-      margin: 24px 0;
-    }
-
-    .install-direct-section h3 {
-      margin-top: 0;
-    }
-
-    /* Note box */
-    .note-box {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 6px;
-      padding: 14px 16px;
-      margin: 16px 0 20px;
-      font-size: 14px;
-    }
-
-    .note-box p {
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
-
-    .note-box p:last-child {
-      margin-bottom: 0;
-    }
-
-    .note-box ul {
-      margin: 6px 0 8px;
-      padding-left: 18px;
-      font-size: 13.5px;
-    }
-
-    .note-box li {
-      margin-bottom: 4px;
-    }
-
-    /* Requirements Grid */
-    .requirements-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px 32px;
-      padding-left: 20px;
-    }
-
-    @media (min-width: 900px) {
-      .requirements-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    /* Full-width Footer */
-    .site-footer {
-      width: 100%;
-      border-top: 1px solid var(--border);
-      margin-top: 56px;
-      background-color: var(--bg);
-    }
-
-    .footer-inner {
-      max-width: 1200px;
+    /* The desk around the clipboard */
+    .top, .foot {
+      max-width: 1960px;
       margin: 0 auto;
-      padding: 28px 32px;
-      font-size: 13px;
-      color: var(--text-muted);
+      padding: 0 10px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      align-items: center;
+      gap: 4px clamp(13px, 2.4vw, 28px);
+      color: #fff;
+    }
+    .top a, .foot a { color: #fff; }
+    .top a { font-size: 19px; text-decoration: none; padding: 9px 0; }
+    .top a:hover { text-decoration: underline; }
+    .top :focus-visible, .foot :focus-visible { outline-color: #fff; }
+    .top .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 23px; font-weight: 700; }
+    .foot { padding-block: 34px 30px; }
+    .foot span { margin-right: auto; }
+
+    /* The clipboard and its papers */
+    .board {
+      position: relative;
+      max-width: 1960px;
+      margin: 80px auto 0;
+      padding: 92px clamp(12px, 3.4vw, 46px) clamp(16px, 3.4vw, 46px);
+      background: linear-gradient(100deg, #a9713f, #8d5a2f);
+      border-radius: 34px;
+      box-shadow: 0 34px 60px rgba(8, 40, 32, 0.45), inset 0 2px 0 #c58f5d;
+    }
+    .clip { position: absolute; z-index: 2; left: 50%; top: -62px; width: min(360px, 74%); transform: translateX(-50%); }
+    .paper { margin-top: 26px; padding: clamp(28px, 5vw, 64px) var(--side); background: #fff; box-shadow: 0 3px 10px rgba(50, 24, 4, 0.4); scroll-margin-top: 16px; }
+    .paper:first-of-type { margin-top: 0; padding-top: clamp(64px, 7vw, 92px); }
+    .yellow { background: #ffe98a; }
+
+    .button {
+      display: inline-block;
+      padding: 14px 26px;
+      border-radius: 6px;
+      background: var(--pen);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .button:hover { background: #0b2470; color: #fff; }
+
+    .intro { padding-bottom: 30px; border-bottom: 3px solid var(--ink); }
+    .intro p { margin-top: 18px; font-size: 22px; max-width: 30em; }
+    .intro .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 26px; }
+    .stats { display: flex; gap: 24px; min-height: 30px; font-size: 19px; font-weight: 500; }
+    .stats[data-empty] { visibility: hidden; }
+    .stats span { display: flex; align-items: center; gap: 8px; }
+    .stats svg { width: 25px; height: 25px; flex: none; }
+
+    /* The checklist: the pen notes show next to ticked lines */
+    .checklist h2 { margin: 28px 0 12px; font-size: 25px; letter-spacing: 0; font-weight: 600; }
+    .checklist label {
+      position: relative;
+      display: grid;
+      grid-template-columns: 34px 1fr 1fr;
+      align-items: center;
+      gap: 0 18px;
+      min-height: 66px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 21px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .checklist input { position: absolute; width: 34px; height: 34px; margin: 0; opacity: 0; cursor: pointer; }
+    .checklist svg { width: 34px; height: 34px; fill: none; }
+    .checklist rect { stroke: var(--ink); stroke-width: 2.4; }
+    .checklist path { stroke: var(--pen); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+    .checklist input:focus-visible + svg { outline: 3px solid var(--pen); outline-offset: 2px; }
+    .answer { font: 400 21px/1.3 var(--hand); color: var(--pen); visibility: hidden; }
+    .checklist input:checked + svg path, .checklist input:checked ~ .answer { visibility: visible; }
+    .total { margin-top: 24px; font: 700 25px/1.3 var(--hand); color: var(--red); }
+
+    /* A photo held down with two pieces of tape */
+    .photo { position: relative; margin-top: 34px; transform: rotate(-1.2deg); }
+    .photo img { width: 100%; border: clamp(6px, 1vw, 14px) solid #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); }
+    .photo::before, .photo::after { content: ""; position: absolute; z-index: 1; top: -14px; width: 110px; height: 34px; background: rgba(247, 226, 140, 0.88); }
+    .photo::before { left: -18px; transform: rotate(-24deg); }
+    .photo::after { right: -18px; transform: rotate(24deg); }
+
+    .photo, .play { display: block; cursor: zoom-in; }
+    .second { margin-top: 64px; }
+    .play { position: relative; margin-top: 34px; cursor: pointer; }
+    .play img { width: 100%; }
+    .play svg { position: absolute; inset: 0; width: 96px; margin: auto; border-radius: 50%; background: var(--pen); }
+    .play:hover svg { background: #0b2470; }
+
+    /* Popups: as large as the window allows, keeping the shape of the picture */
+    dialog { width: min(96vw, (100dvh - 96px) * var(--shape)); max-width: none; max-height: none; padding: 0; border: 0; background: none; overflow: auto; }
+    dialog::backdrop { background: rgba(10, 20, 17, 0.88); }
+    dialog img, dialog video { width: 100%; background: #181716; }
+    dialog button { position: fixed; z-index: 1; top: 10px; right: 14px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); font: 400 38px/1 -apple-system, system-ui, sans-serif; cursor: pointer; }
+    #photo-popup { --shape: 1828 / 1060; }
+    #video-popup { --shape: 16 / 9; }
+    html:has(dialog[open]) { overflow: hidden; }
+    video::cue { font-size: 0.7em; background: rgba(0, 0, 0, 0.85); }
+
+    kbd { padding: 2px 8px; border: 1px solid #8a8578; border-bottom-width: 3px; border-radius: 6px; background: #fff; font: 600 0.88em -apple-system, BlinkMacSystemFont, system-ui, sans-serif; white-space: nowrap; }
+    .shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 0 56px; margin-top: 24px; }
+    .shortcuts div { display: grid; grid-template-columns: 11.5em 1fr; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .shortcuts dt { font-weight: 500; }
+
+    details { border-bottom: 1px solid var(--line); }
+    .yellow details { border-color: #b59a2c; }
+    summary { display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 10px 0; font-size: 23px; font-weight: 600; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: "+"; width: 24px; font: 700 32px/1 var(--hand); color: var(--pen); text-align: center; }
+    details[open] > summary::before { content: "\2212"; }
+    details > :not(summary) { margin: 0 0 16px 38px; max-width: 44em; }
+    details ul { padding-left: 20px; }
+    li { margin-bottom: 9px; }
+    .papers-intro { margin-bottom: 22px; }
+
+    .install { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 34px 60px; margin-bottom: 34px; }
+    .install .button { margin-top: 20px; }
+    .install p + .command, .install .label { margin-top: 24px; }
+    .facts p { margin-bottom: 14px; font-size: 19px; }
+    .command { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 10px 10px 16px; border: 2px solid var(--ink); background: #fff; }
+    .command code { flex: 1; font: 15px/1.6 var(--mono); overflow-wrap: anywhere; }
+    .command button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--pen); color: #fff; font: 600 17px var(--slab); cursor: pointer; }
+    p code { font: 0.86em var(--mono); overflow-wrap: anywhere; }
+
+    /* Wide screens: each paper gets two columns */
+    @media (min-width: 1500px) {
+      .paper { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(64px, 5vw, 110px); align-items: start; }
+      .paper:first-of-type { align-items: center; }
+      .intro { padding: 0; border: 0; }
+      .intro h1 { font-size: clamp(72px, 5vw, 104px); }
+      .checklist h2 { margin-top: 0; }
+      .paper .second { margin-top: 0; }
+      .install { grid-template-columns: 1fr; margin: 0; }
     }
 
-    .footer-inner a {
-      color: var(--text-secondary);
-    }
-
-    .footer-inner a:hover {
-      color: var(--text);
-    }
-
-    /* Mobile adjustments (<= 700px) */
-    @media (max-width: 700px) {
-      .container {
-        padding: 24px 16px 64px;
-      }
-      .header-inner {
-        padding: 14px 16px;
-      }
-      .footer-inner {
-        padding: 20px 16px;
-      }
-      .nav-links a:not(.nav-download) {
-        display: none;
-      }
-      table.shortcut-table td.col-key {
-        width: auto;
-      }
-      .terminal-row {
-        padding: 8px 12px;
-        gap: 10px;
-      }
-    }
-
-    @media (max-width: 500px) {
-      .header-inner,
-      .container,
-      .footer-inner {
-        max-width: 390px;
-        margin-left: 0;
-        margin-right: auto;
-      }
-    }
-
-    video::cue {
-      font-size: 0.7em;
-      background: rgba(0, 0, 0, 0.85);
+    @media (max-width: 640px) {
+      .checklist label { grid-template-columns: 34px 1fr; }
+      .checklist svg { grid-row: 1 / 3; }
+      .answer { grid-column: 2; }
+      .checklist input:not(:checked) ~ .answer { display: none; }
+      .shortcuts div { grid-template-columns: 7.5em 1fr; }
+      details > :not(summary) { margin-left: 0; }
+      .play svg { width: 64px; }
+      /* A phone is too narrow to read the panel, so it opens larger and scrolls sideways */
+      #photo-popup img { width: 820px; max-width: none; }
+      .command { flex-wrap: wrap; }
+      .command code { flex-basis: 100%; }
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a href="#" class="brand">
-        <img src="icon.png" width="30" height="30" alt="Klipboard icon" />
-        <span class="brand-title">Klipboard</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#demo">Demo</a>
-        <a href="#features">Features</a>
-        <a href="#shortcuts">Shortcuts</a>
-        <a href="#install">Install</a>
-        <a href="https://github.com/akai-49/Klipboard">GitHub</a>
-        <a href="https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg" class="nav-download" download>Download</a>
-      </nav>
-    </div>
+  <header class="top">
+    <div class="brand"><img src="icon.png" width="40" height="40" alt="" />Klipboard</div>
+    <a href="#demo">Demo</a>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/akai-49/Klipboard">GitHub</a>
   </header>
 
-  <div class="container">
-    <main>
-      <section class="hero">
-        <div class="hero-content">
-          <h1>A clipboard history panel for Mac.</h1>
-          <p class="lead">
-            Klipboard lives in your menu bar and remembers what you copy, so you can search through your clips and paste them back anywhere with <kbd>⌥V</kbd>.
-          </p>
+  <main class="board">
+    <svg class="clip" viewBox="0 0 360 170" aria-hidden="true">
+      <path d="M130 74V52a50 44 0 0 1 100 0v22" fill="none" stroke="#8b949c" stroke-width="17" />
+      <path d="M130 74V52a50 44 0 0 1 100 0v22" fill="none" stroke="#d9dfe4" stroke-width="6" />
+      <path d="M78 74h204c14 0 22 8 26 22l14 50c3 12-4 20-16 20H54c-12 0-19-8-16-20l14-50c4-14 12-22 26-22z" fill="#c3cad0" />
+      <path d="M78 74h204c14 0 22 8 26 22l2 8H50l2-8c4-14 12-22 26-22z" fill="#e9edf0" />
+      <path d="M40 140h280l2 6c3 12-4 20-16 20H54c-12 0-19-8-16-20z" fill="#98a1a9" />
+      <circle cx="86" cy="120" r="9" fill="#7c858d" />
+      <circle cx="274" cy="120" r="9" fill="#7c858d" />
+    </svg>
 
-          <div class="hero-actions">
-            <a href="https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg" class="btn-download" download>Download Klipboard.dmg</a>
-            <span class="hero-secondary-text">or install via Homebrew</span>
-          </div>
-
-          <div class="terminal-row">
-            <code>brew trust akai-49/klipboard &amp;&amp; brew install --cask akai-49/klipboard/klipboard</code>
-            <button type="button" class="copy-btn" data-copy="brew trust akai-49/klipboard &amp;&amp; brew install --cask akai-49/klipboard/klipboard">Copy</button>
-          </div>
-
-          <p class="meta-note">Free and open source. Requires macOS 14 Sonoma or later on Apple Silicon or Intel Macs.</p>
-          <p class="meta-note"><a id="github-stats" href="https://github.com/akai-49/Klipboard">Star Klipboard on GitHub</a></p>
-        </div>
-
-        <div class="hero-media">
-          <figure class="shot">
-            <img src="screenshot-panel.png?v=0.6.0" width="1828" height="1060" alt="Klipboard panel showing clipboard history with automatic titles, and AI and Translate buttons under the preview" />
-            <figcaption>Press Option-V anywhere to open the panel and paste directly into the active app.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="demo">
-        <h2>See how it works</h2>
-        <figure class="shot">
-          <video controls playsinline preload="none" width="1920" height="1080" poster="demo-poster.jpg?v=0.6.0" src="demo.mp4?v=0.6.0-voice" aria-label="Animated demo of Klipboard, with a voice and captions. Everything it shows is also described under Features and Keyboard shortcuts.">
-            <track kind="captions" srclang="en" label="English" src="demo.vtt?v=0.6.0-voice" default />
-            <a href="demo.mp4?v=0.6.0-voice">Watch the demo video</a>
-          </video>
-          <figcaption>A 2-minute animated demo, with an AI voice and captions you can turn off.</figcaption>
-        </figure>
-      </section>
-
-      <section id="features">
-        <h2>Features</h2>
-
-        <div class="features-grid">
-          <div class="feature-col">
-            <h3>Find and paste</h3>
-            <ul>
-              <li><strong>Open from anywhere</strong>: Press <kbd>⌥V</kbd> (or your custom shortcut). Klipboard pastes the chosen item straight into whatever app you were using.</li>
-              <li><strong>Search as you type</strong>: Filter through text contents, file names, custom labels, notes, and the application you copied from.</li>
-              <li><strong>Search text in images</strong>: Find a screenshot by the words in it, or right-click to copy the text out. It is read on your Mac and can be turned off in Settings.</li>
-              <li><strong>Type filters</strong>: Switch between All, Text, Links, Images, Files, Colors, and Snippets using the filter chips or with <kbd>⌘←</kbd> and <kbd>⌘→</kbd>.</li>
-              <li><strong>Quick paste</strong>: Press <kbd>⌘1</kbd>-<kbd>⌘9</kbd> to paste one of the first nine items directly without navigating.</li>
-              <li><strong>Paste plain text</strong>: Hold Shift when pasting (<kbd>⇧↩</kbd> or <kbd>⇧</kbd>-click) to strip styling, or turn on plain text pasting by default in Settings.</li>
-              <li><strong>Copy without pasting</strong>: Press <kbd>⌘C</kbd> to put an item on the clipboard and paste it yourself later.</li>
-              <li><strong>Instant previews</strong>: Side-by-side preview is always visible and updates immediately as you select or hover items. Inspect complete text, full images, Quick Look documents, hex and RGB color codes, and notes.</li>
-              <li><strong>Resizable window</strong>: Drag any edge to resize the panel. Klipboard preserves your chosen window dimensions across launches.</li>
-            </ul>
-          </div>
-
-          <div class="feature-col">
-            <h3>AI on your Mac</h3>
-            <ul>
-              <li><strong>AI actions</strong>: Right-click text, or an image with text in it, to fix grammar, make it professional, shorten it, summarize it, or type your own request. You see the result before you paste it.</li>
-              <li><strong>Translate</strong>: Right-click any text to translate it. macOS may ask to download a language the first time.</li>
-              <li><strong>Automatic titles</strong>: Long text and images get a short title, so they are easier to spot. Can be turned off in Settings.</li>
-              <li><strong>Search by meaning</strong>: When nothing matches exactly, Klipboard shows related items. Try &ldquo;that invoice from last week&rdquo;.</li>
-              <li><strong>What it needs</strong>: AI actions and automatic titles need macOS 26 or later on Apple silicon, with Apple Intelligence turned on. Translate needs macOS 15 or later.</li>
-            </ul>
-          </div>
-
-          <div class="feature-col">
-            <h3>What it keeps</h3>
-            <ul>
-              <li><strong>All clip types</strong>: Remembers plain text, rich text, links, images, colors, and files. Multiple files copied together are kept as a single history item.</li>
-              <li><strong>Original quality</strong>: Text from web pages keeps its links and formatting, and large screenshots stay sharp.</li>
-              <li><strong>Automatic screenshots</strong>: Screenshots saved to files (<kbd>⌘⇧3</kbd>, <kbd>⌘⇧4</kbd>, <kbd>⌘⇧5</kbd>) appear in your clipboard automatically, ready to paste. Can be turned off in Settings.</li>
-              <li><strong>Move to top on copy</strong>: Copying an item already in your history moves it back to the top instead of creating a duplicate.</li>
-              <li><strong>Copied files stay working</strong>: Klipboard keeps a local copy up to a size you specify, so files still paste even if the original file is moved or deleted. On APFS volumes, this takes no additional disk space.</li>
-              <li><strong>Rename and notes</strong>: Right-click any clip to rename it or add a personal note. Both are indexed in search and shown in previews.</li>
-              <li><strong>Snippets</strong>: Keep frequently used text on hand, like postal addresses or canned replies. Add them in Settings or right-click any clip to save it as a snippet.</li>
-              <li><strong>Pins and favorites</strong>: Pin or favorite clips so they are never removed by history limits or auto-cleanups.</li>
-              <li><strong>Paste stack</strong>: Turn on Paste Stack from the menu bar, copy several items in sequence, and press <kbd>⌃⌥V</kbd> to paste them in the order you copied them. The menu bar icon shows how many items remain.</li>
-            </ul>
-          </div>
-
-          <div class="feature-col">
-            <h3>Privacy and control</h3>
-            <ul>
-              <li><strong>Password manager skipping</strong>: Automatically ignores passwords copied from 1Password, Bitwarden, Apple Keychain, and apps using standard nspasteboard.org markers.</li>
-              <li><strong>Pause Klipboard</strong>: Pause tracking from the menu bar or a recorded shortcut. Anything copied while paused is never saved.</li>
-              <li><strong>Ignore apps</strong>: Exclude specific applications from ever saving clipboard items.</li>
-              <li><strong>History limits and auto-delete</strong>: Set any clip limit or keep it unlimited. Old items can be deleted automatically after 1, 7, 30, or a custom number of days.</li>
-              <li><strong>Undo a delete</strong>: Press <kbd>⌘Z</kbd> to bring back the last item you deleted, until you close the panel.</li>
-              <li><strong>Clear history</strong>: Clear your history from the menu bar anytime, with an option to keep your pinned and favorite items intact.</li>
-              <li><strong>Backup and restore</strong>: Export history, snippets, and cached files into a single <kbd>.klipboard</kbd> archive, or import one from Settings.</li>
-              <li><strong>Stays on your Mac</strong>: Your clipboard is kept in <code>~/Library/Application Support/Klipboard/</code> and never sent anywhere. No accounts or telemetry. Klipboard goes online only to check for updates, and macOS may download a language for Translate.</li>
-            </ul>
+    <section class="paper">
+      <div class="intro">
+        <h1>Things you copied and will need again</h1>
+        <p>Klipboard is a free clipboard manager for Mac. It keeps the whole list, so you don’t have to.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg" download>Download for Mac</a>
+          <div class="stats" id="stats" data-empty>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="#1238a8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6.500 10l5.500 5.500 5.500-5.500M4 20.500h16" /></svg><b id="downloads"></b></span>
+            <span><svg viewBox="0 0 24 24" fill="#f2b705" stroke="#1c1a17" stroke-width="1.500" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.500l2.900 6.100 6.600.9-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.9z" /></svg><b id="stars"></b></span>
           </div>
         </div>
+      </div>
+      <div class="checklist">
+        <h2>Tick the ones that happen to you</h2>
+          <label>
+            <input type="checkbox" checked />
+            <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="7" width="24" height="24" /><path d="M8 17l7 9L31 3" /></svg>
+            <span class="need">An address you type every week</span>
+            <span class="answer">Save it as a snippet</span>
+          </label>
+          <label>
+            <input type="checkbox" checked />
+            <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="7" width="24" height="24" /><path d="M8 17l7 9L31 3" /></svg>
+            <span class="need">That invoice from last week</span>
+            <span class="answer">Search by describing it</span>
+          </label>
+          <label>
+            <input type="checkbox" />
+            <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="7" width="24" height="24" /><path d="M8 17l7 9L31 3" /></svg>
+            <span class="need">A word you saw in a screenshot</span>
+            <span class="answer">Search reads your images</span>
+          </label>
+          <label>
+            <input type="checkbox" checked />
+            <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="7" width="24" height="24" /><path d="M8 17l7 9L31 3" /></svg>
+            <span class="need">Name, email and phone for a form</span>
+            <span class="answer">Paste them in order, ⌃⌥V</span>
+          </label>
+          <label>
+            <input type="checkbox" />
+            <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="7" width="24" height="24" /><path d="M8 17l7 9L31 3" /></svg>
+            <span class="need">A message in another language</span>
+            <span class="answer">Right-click, Translate</span>
+          </label>
+          <label>
+            <input type="checkbox" />
+            <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="7" width="24" height="24" /><path d="M8 17l7 9L31 3" /></svg>
+            <span class="need">A reply full of typos</span>
+            <span class="answer">Right-click, Fix Grammar</span>
+          </label>
+          <label>
+            <input type="checkbox" />
+            <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="7" width="24" height="24" /><path d="M8 17l7 9L31 3" /></svg>
+            <span class="need">Text that brings its own fonts along</span>
+            <span class="answer">Hold Shift, paste plain</span>
+          </label>
+        <p class="total" id="total" aria-live="polite">3 of 7 ticked. Klipboard does all seven.</p>
+      </div>
+    </section>
 
-        <div class="settings-block">
-          <h3>Settings</h3>
-          <p>
-            Klipboard lives in your menu bar and stays out of the Dock. It starts at login, uses around 40 MB of RAM, and sits close to 0% CPU while idle. Every limit and shortcut can be customized in Settings (<kbd>⌘,</kbd>):
-          </p>
+    <section class="paper" id="demo">
+      <div>
+      <h2>Press ⌥V and there it is</h2>
+      <p>Pick an item, press Return, and it’s pasted where you were typing.</p>
+      <a class="photo" href="screenshot-panel.png?v=0.6.0" data-popup="photo-popup"><img src="screenshot-panel.png?v=0.6.0" width="1828" height="1060" loading="lazy" alt="Klipboard panel showing clipboard history with automatic titles, and AI and Translate buttons under the preview" /></a>
+      </div>
+      <div class="second">
+      <h2>Watch the 2-minute demo</h2>
+      <p>It has an AI voice, and captions you can turn off.</p>
+      <a class="play" href="demo.mp4?v=0.6.0-voice" data-popup="video-popup" aria-label="Play the demo video">
+        <img src="demo-poster.jpg?v=0.6.0" width="1920" height="1080" loading="lazy" alt="" />
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="#fff" /></svg>
+      </a>
+      </div>
+    </section>
 
-          <div class="settings-grid">
-            <div class="settings-table-col">
-              <table class="settings-table">
-                <thead>
-                  <tr>
-                    <th class="col-tab">Tab</th>
-                    <th>Options</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="col-tab">General</td>
-                    <td>History size limit, auto-delete duration, screenshot capture, text search in images, file cache limits, plain text defaults, quick paste modifier keys, automatic Sparkle updates, backup import and export, and permissions check.</td>
-                  </tr>
-                  <tr>
-                    <td class="col-tab">Shortcuts</td>
-                    <td>Custom shortcut recording for Open Klipboard, Paste Next from Stack, Start or Stop Paste Stack, and Pause or Resume Klipboard.</td>
-                  </tr>
-                  <tr>
-                    <td class="col-tab">Privacy</td>
-                    <td>Password manager exclusion, ignored applications list, maximum text size, maximum image size, and clipboard polling frequency.</td>
-                  </tr>
-                  <tr>
-                    <td class="col-tab">AI</td>
-                    <td>AI actions and automatic titles.</td>
-                  </tr>
-                  <tr>
-                    <td class="col-tab">Snippets</td>
-                    <td>Create, edit, and organize saved snippets.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+    <section class="paper" id="features">
+      <div>
+      <h2 class="papers-intro">Everything it does</h2>
+        <details>
+          <summary>Find and paste</summary>
+          <ul>
+            <li><strong>Open from anywhere</strong>: Press <kbd>⌥V</kbd> (or your custom shortcut). Klipboard pastes the chosen item straight into whatever app you were using.</li>
+            <li><strong>Search as you type</strong>: Filter through text contents, file names, custom labels, notes, and the application you copied from.</li>
+            <li><strong>Search text in images</strong>: Find a screenshot by the words in it, or right-click to copy the text out. It is read on your Mac and can be turned off in Settings.</li>
+            <li><strong>Type filters</strong>: Switch between All, Text, Links, Images, Files, Colors, and Snippets using the filter chips or with <kbd>⌘←</kbd> and <kbd>⌘→</kbd>.</li>
+            <li><strong>Quick paste</strong>: Press <kbd>⌘1</kbd>-<kbd>⌘9</kbd> to paste one of the first nine items directly without navigating.</li>
+            <li><strong>Paste plain text</strong>: Hold Shift when pasting (<kbd>⇧↩</kbd> or <kbd>⇧</kbd>-click) to strip styling, or turn on plain text pasting by default in Settings.</li>
+            <li><strong>Copy without pasting</strong>: Press <kbd>⌘C</kbd> to put an item on the clipboard and paste it yourself later.</li>
+            <li><strong>Instant previews</strong>: Side-by-side preview is always visible and updates immediately as you select or hover items. Inspect complete text, full images, Quick Look documents, hex and RGB color codes, and notes.</li>
+            <li><strong>Resizable window</strong>: Drag any edge to resize the panel. Klipboard preserves your chosen window dimensions across launches.</li>
+          </ul>
+        </details>
+        <details open>
+          <summary>AI on your Mac</summary>
+          <ul>
+            <li><strong>AI actions</strong>: Right-click text, or an image with text in it, to fix grammar, make it professional, shorten it, summarize it, or type your own request. You see the result before you paste it.</li>
+            <li><strong>Translate</strong>: Right-click any text to translate it. macOS may ask to download a language the first time.</li>
+            <li><strong>Automatic titles</strong>: Long text and images get a short title, so they are easier to spot. Can be turned off in Settings.</li>
+            <li><strong>Search by meaning</strong>: When nothing matches exactly, Klipboard shows related items. Try &ldquo;that invoice from last week&rdquo;.</li>
+            <li><strong>What it needs</strong>: AI actions and automatic titles need macOS 26 or later on Apple silicon, with Apple Intelligence turned on. Translate needs macOS 15 or later.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>What it keeps</summary>
+          <ul>
+            <li><strong>All clip types</strong>: Remembers plain text, rich text, links, images, colors, and files. Multiple files copied together are kept as a single history item.</li>
+            <li><strong>Original quality</strong>: Text from web pages keeps its links and formatting, and large screenshots stay sharp.</li>
+            <li><strong>Automatic screenshots</strong>: Screenshots saved to files (<kbd>⌘⇧3</kbd>, <kbd>⌘⇧4</kbd>, <kbd>⌘⇧5</kbd>) appear in your clipboard automatically, ready to paste. Can be turned off in Settings.</li>
+            <li><strong>Move to top on copy</strong>: Copying an item already in your history moves it back to the top instead of creating a duplicate.</li>
+            <li><strong>Copied files stay working</strong>: Klipboard keeps a local copy up to a size you specify, so files still paste even if the original file is moved or deleted. On APFS volumes, this takes no additional disk space.</li>
+            <li><strong>Rename and notes</strong>: Right-click any clip to rename it or add a personal note. Both are indexed in search and shown in previews.</li>
+            <li><strong>Snippets</strong>: Keep frequently used text on hand, like postal addresses or canned replies. Add them in Settings or right-click any clip to save it as a snippet.</li>
+            <li><strong>Pins and favorites</strong>: Pin or favorite clips so they are never removed by history limits or auto-cleanups.</li>
+            <li><strong>Paste stack</strong>: Turn on Paste Stack from the menu bar, copy several items in sequence, and press <kbd>⌃⌥V</kbd> to paste them in the order you copied them. The menu bar icon shows how many items remain.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Privacy and control</summary>
+          <ul>
+            <li><strong>Password manager skipping</strong>: Automatically ignores passwords copied from 1Password, Bitwarden, Apple Keychain, and apps using standard nspasteboard.org markers.</li>
+            <li><strong>Pause Klipboard</strong>: Pause tracking from the menu bar or a recorded shortcut. Anything copied while paused is never saved.</li>
+            <li><strong>Ignore apps</strong>: Exclude specific applications from ever saving clipboard items.</li>
+            <li><strong>History limits and auto-delete</strong>: Set any clip limit or keep it unlimited. Old items can be deleted automatically after 1, 7, 30, or a custom number of days.</li>
+            <li><strong>Undo a delete</strong>: Press <kbd>⌘Z</kbd> to bring back the last item you deleted, until you close the panel.</li>
+            <li><strong>Clear history</strong>: Clear your history from the menu bar anytime, with an option to keep your pinned and favorite items intact.</li>
+            <li><strong>Backup and restore</strong>: Export history, snippets, and cached files into a single <kbd>.klipboard</kbd> archive, or import one from Settings.</li>
+            <li><strong>Stays on your Mac</strong>: Your clipboard is kept in <code>~/Library/Application Support/Klipboard/</code> and never sent anywhere. No accounts or telemetry. Klipboard goes online only to check for updates, and macOS may download a language for Translate.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="second" id="shortcuts">
+      <h2>Shortcuts</h2>
+      <p>You can change the main ones in Settings.</p>
+      <dl class="shortcuts">
+          <div><dt><kbd>⌥V</kbd></dt><dd>Open or close Klipboard</dd></div>
+          <div><dt><kbd>⌃⌥V</kbd></dt><dd>Paste next item from the paste stack</dd></div>
+          <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Navigate through history</dd></div>
+          <div><dt><kbd>Return</kbd> or click</dt><dd>Paste selected item</dd></div>
+          <div><dt><kbd>⇧Return</kbd> or <kbd>⇧</kbd>-click</dt><dd>Paste as plain text</dd></div>
+          <div><dt><kbd>⌘1</kbd>-<kbd>⌘9</kbd></dt><dd>Paste item 1-9 directly</dd></div>
+          <div><dt><kbd>⌘←</kbd> <kbd>⌘→</kbd></dt><dd>Switch filter category</dd></div>
+          <div><dt><kbd>⌘C</kbd></dt><dd>Copy selected item without pasting</dd></div>
+          <div><dt><kbd>⌘⌫</kbd></dt><dd>Delete selected item</dd></div>
+          <div><dt><kbd>⌘Z</kbd></dt><dd>Undo the last delete</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Close the panel</dd></div>
+          <div><dt>Right-click</dt><dd>Menu with copy, plain text, pin, favorite, rename, notes, snippets, AI, Translate and delete</dd></div>
+      </dl>
+      </div>
+    </section>
 
-            <div class="settings-shot-col">
-              <figure class="shot shot-small">
-                <img src="screenshot-menu.png" width="700" height="666" alt="Klipboard menu bar menu" />
-                <figcaption>The menu bar menu provides quick access to Settings, Paste Stack, Pause, and updates.</figcaption>
-              </figure>
-            </div>
-          </div>
+    <section class="paper yellow" id="install">
+      <div class="install">
+        <div>
+          <h2>Take your copy</h2>
+          <a class="button" href="https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg" download>Download for Mac</a>
+          <p class="label">Open the file and drag Klipboard to Applications. Or use Homebrew:</p>
+          <div class="command"><code>brew trust akai-49/klipboard &amp;&amp; brew install --cask akai-49/klipboard/klipboard</code><button type="button" data-copy="brew trust akai-49/klipboard &amp;&amp; brew install --cask akai-49/klipboard/klipboard">Copy</button></div>
         </div>
-      </section>
-
-      <section id="shortcuts">
-        <h2>Keyboard shortcuts</h2>
-        <p>Shortcuts can be customized in Settings.</p>
-
-        <div class="shortcuts-grid">
-          <table class="shortcut-table">
-            <thead>
-              <tr>
-                <th class="col-key">Shortcut</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="col-key"><kbd>⌥V</kbd></td>
-                <td>Open or close Klipboard</td>
-              </tr>
-              <tr>
-                <td class="col-key"><kbd>⌃⌥V</kbd></td>
-                <td>Paste next item from the paste stack</td>
-              </tr>
-              <tr>
-                <td class="col-key"><kbd>↑</kbd> <kbd>↓</kbd></td>
-                <td>Navigate through history</td>
-              </tr>
-              <tr>
-                <td class="col-key"><kbd>Return</kbd> or click</td>
-                <td>Paste selected item</td>
-              </tr>
-              <tr>
-                <td class="col-key"><kbd>⇧Return</kbd> or <kbd>⇧</kbd>-click</td>
-                <td>Paste as plain text</td>
-              </tr>
-              <tr>
-                <td class="col-key"><kbd>⌘1</kbd>-<kbd>⌘9</kbd></td>
-                <td>Paste item 1-9 directly</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <table class="shortcut-table">
-            <thead>
-              <tr>
-                <th class="col-key">Shortcut</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="col-key"><kbd>⌘←</kbd> <kbd>⌘→</kbd></td>
-                <td>Switch filter category</td>
-              </tr>
-              <tr>
-                <td class="col-key"><kbd>⌘C</kbd></td>
-                <td>Copy selected item without pasting</td>
-              </tr>
-              <tr>
-                <td class="col-key"><kbd>⌘⌫</kbd></td>
-                <td>Delete selected item</td>
-              </tr>
-              <tr>
-                <td class="col-key"><kbd>⌘Z</kbd></td>
-                <td>Undo the last delete</td>
-              </tr>
-              <tr>
-                <td class="col-key"><kbd>Esc</kbd></td>
-                <td>Close the panel</td>
-              </tr>
-              <tr>
-                <td class="col-key">Right-click</td>
-                <td>Context menu: copy, paste plain text, copy text from an image, pin, favorite, rename, edit note, save as snippet, reveal in Finder, delete</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="facts">
+          <p><strong>Cost:</strong> free and open source. No account.</p>
+          <p><strong>Where your history is kept:</strong> on your Mac only. It goes online just for updates and translation languages.</p>
+          <p><strong>Needs:</strong> macOS 14 or later. AI actions need macOS 26, Apple silicon and Apple Intelligence. Translate needs macOS 15.</p>
+          <p><strong>Updates:</strong> they install by themselves.</p>
         </div>
-      </section>
+      </div>
+      <div>
+      <details open>
+        <summary>If macOS blocks the first launch</summary>
+        <p>Klipboard isn’t signed with a paid Apple Developer certificate, so macOS may say it was blocked. Open <strong>System Settings &gt; Privacy &amp; Security</strong>, scroll down to Security, and click <strong>Open Anyway</strong>.</p>
+        <p>Or paste this into Terminal:</p>
+        <div class="command"><code>xattr -cr /Applications/Klipboard.app &amp;&amp; open /Applications/Klipboard.app</code><button type="button" data-copy="xattr -cr /Applications/Klipboard.app &amp;&amp; open /Applications/Klipboard.app">Copy</button></div>
+      </details>
+      <details>
+        <summary>Permissions it asks for</summary>
+        <p>Klipboard needs <strong>Accessibility</strong> permission (called <em>Device Control and Data Access</em> on newer macOS versions) to paste into the app you’re using. Without it, choosing an item copies it, and you press <kbd>⌘V</kbd> yourself.</p>
+        <p>A welcome window helps you turn it on. You can open it again from the menu bar, under <strong>Permissions</strong>. If the permission gets stuck, reset it in Terminal and turn it on again:</p>
+        <div class="command"><code>tccutil reset All com.abhishek.Klipboard</code><button type="button" data-copy="tccutil reset All com.abhishek.Klipboard">Copy</button></div>
+        <p>If macOS asks for access to your Desktop folder, allow it so your screenshots can be added to your history.</p>
+      </details>
+      <details>
+        <summary>Install from Terminal</summary>
+        <p>This downloads Klipboard, puts it in Applications, clears the macOS block and opens it:</p>
+        <div class="command"><code>curl -fsSL https://klipboard-beryl.vercel.app/install.sh | bash</code><button type="button" data-copy="curl -fsSL https://klipboard-beryl.vercel.app/install.sh | bash">Copy</button></div>
+      </details>
+      <details>
+        <summary>Build it yourself</summary>
+        <p>You need Xcode 26 or later, or its Command Line Tools (<code>xcode-select --install</code>). Clone the code from <a href="https://github.com/akai-49/Klipboard">GitHub</a> and run:</p>
+        <div class="command"><code>./build-release.sh</code><button type="button" data-copy="./build-release.sh">Copy</button></div>
+      </details>
+      <details id="requirements">
+        <summary>System requirements</summary>
+          <ul>
+            <li>macOS 14.0 Sonoma or later</li>
+            <li>Universal binary running natively on Apple Silicon and Intel Macs</li>
+            <li>Memory: approximately 40 MB of RAM</li>
+            <li>AI actions and automatic titles: macOS 26 or later on Apple silicon, with Apple Intelligence turned on</li>
+            <li>Translate: macOS 15 or later</li>
+            <li>No accounts or telemetry; goes online only for updates and translation languages</li>
+          </ul>
+      </details>
+      </div>
+    </section>
+  </main>
 
-      <section id="install">
-        <h2>Installation</h2>
-        <p>Updates install automatically in the background after this version via Sparkle.</p>
+  <dialog id="photo-popup" aria-label="Klipboard panel, larger">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <img loading="lazy" src="screenshot-panel.png?v=0.6.0" width="1828" height="1060" alt="Klipboard panel showing clipboard history with automatic titles, and AI and Translate buttons under the preview" />
+  </dialog>
 
-        <div class="install-grid">
-          <div class="install-card">
-            <h3>Homebrew Cask</h3>
-            <p>If you use Homebrew, install the cask directly:</p>
-            <div class="terminal-row">
-              <code>brew trust akai-49/klipboard &amp;&amp; brew install --cask akai-49/klipboard/klipboard</code>
-              <button type="button" class="copy-btn" data-copy="brew trust akai-49/klipboard &amp;&amp; brew install --cask akai-49/klipboard/klipboard">Copy</button>
-            </div>
-          </div>
+  <dialog id="video-popup" aria-label="Demo video">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <video controls playsinline preload="none" width="1920" height="1080" poster="demo-poster.jpg?v=0.6.0" src="demo.mp4?v=0.6.0-voice" aria-label="Animated demo of Klipboard, with a voice and captions. Everything it shows is also described under Features and Shortcuts.">
+      <track kind="captions" srclang="en" label="English" src="demo.vtt?v=0.6.0-voice" default />
+    </video>
+  </dialog>
 
-          <div class="install-card">
-            <h3>Terminal installer</h3>
-            <p>A single command that downloads the DMG, installs Klipboard to your Applications folder, removes the macOS quarantine attribute, and opens the app:</p>
-            <div class="terminal-row">
-              <code>curl -fsSL https://klipboard-beryl.vercel.app/install.sh | bash</code>
-              <button type="button" class="copy-btn" data-copy="curl -fsSL https://klipboard-beryl.vercel.app/install.sh | bash">Copy</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="install-direct-section">
-          <h3>Direct download</h3>
-          <p>
-            Download <a href="https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg" download>Klipboard.dmg</a> (or visit <a href="https://github.com/akai-49/Klipboard/releases/latest">GitHub Releases</a>). Open the disk image and drag Klipboard to your Applications folder.
-          </p>
-
-          <div class="note-box">
-            <p><strong>First launch on macOS (Gatekeeper note):</strong></p>
-            <p>Because Klipboard is a personal open-source project and is not signed with a paid Apple Developer certificate, macOS may show a dialog saying the app was blocked.</p>
-            <ul>
-              <li>Right-click (or Control-click) <strong>Klipboard.app</strong> in Finder, choose <strong>Open</strong>, and click <strong>Open</strong> in the prompt.</li>
-              <li>Or open <strong>System Settings &gt; Privacy &amp; Security</strong>, scroll down to the Security section, and click <strong>Open Anyway</strong>.</li>
-              <li>Or paste this command into Terminal to clear the attribute:</li>
-            </ul>
-            <div class="terminal-row" style="background: var(--surface); margin-top: 10px;">
-              <code>xattr -cr /Applications/Klipboard.app &amp;&amp; open /Applications/Klipboard.app</code>
-              <button type="button" class="copy-btn" data-copy="xattr -cr /Applications/Klipboard.app &amp;&amp; open /Applications/Klipboard.app">Copy</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="install-grid">
-          <div class="install-card">
-            <h3>Permissions</h3>
-            <p>
-              Klipboard requires <strong>Accessibility</strong> permission (named <em>Device Control and Data Access</em> on newer macOS versions) to paste clips directly into your active window. Without it, clicking an item copies it to your clipboard so you can press <kbd>⌘V</kbd> manually.
-            </p>
-            <p>
-              On first launch, a welcome window guides you through granting this permission in System Settings. If permissions are ever lost after rebuilding or updating, you can open the window again from the menu bar under <strong>Permissions</strong>, or reset and re-grant using Terminal:
-            </p>
-            <div class="terminal-row">
-              <code>tccutil reset All com.abhishek.Klipboard</code>
-              <button type="button" class="copy-btn" data-copy="tccutil reset All com.abhishek.Klipboard">Copy</button>
-            </div>
-            <p>
-              If macOS asks for permission to access your Desktop folder, allow it so screenshots you capture can be saved to your clipboard history.
-            </p>
-          </div>
-
-          <div class="install-card">
-            <h3>Build from source</h3>
-            <p>
-              Requires Xcode 26 or later, or its Command Line Tools (<code>xcode-select --install</code>). Clone the repository from <a href="https://github.com/akai-49/Klipboard">GitHub</a> and run:
-            </p>
-            <div class="terminal-row">
-              <code>./build-release.sh</code>
-              <button type="button" class="copy-btn" data-copy="./build-release.sh">Copy</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="requirements">
-        <h2>System requirements</h2>
-        <ul class="requirements-grid">
-          <li>macOS 14.0 Sonoma or later</li>
-          <li>Universal binary running natively on Apple Silicon and Intel Macs</li>
-          <li>Memory: approximately 40 MB of RAM</li>
-          <li>AI actions and automatic titles: macOS 26 or later on Apple silicon, with Apple Intelligence turned on</li>
-          <li>Translate: macOS 15 or later</li>
-          <li>No accounts or telemetry; goes online only for updates and translation languages</li>
-        </ul>
-      </section>
-    </main>
-  </div>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <span>Built by Abhishek Hiremath</span>
-      <a href="https://github.com/akai-49/Klipboard">GitHub repository</a>
-    </div>
-  </footer>
+  <footer class="foot"><span>Built by Abhishek Hiremath</span><a href="https://github.com/akai-49/Klipboard">GitHub repository</a></footer>
 
   <script>
-    document.querySelectorAll('.copy-btn').forEach(function(button) {
+    document.querySelectorAll('[data-copy]').forEach(function(button) {
       button.addEventListener('click', function() {
-        var text = button.getAttribute('data-copy');
-        if (!text) return;
-        navigator.clipboard.writeText(text).then(function() {
-          var original = button.textContent;
+        navigator.clipboard.writeText(button.dataset.copy).then(function() {
           button.textContent = 'Copied';
-          setTimeout(function() {
-            button.textContent = original;
-          }, 1500);
+          setTimeout(function() { button.textContent = 'Copy'; }, 1500);
         });
       });
     });
 
-    // Live numbers from GitHub. If it can't be reached, the plain link stays.
+    // Without a script, these links simply open the picture or the video.
+    document.querySelectorAll('[data-popup]').forEach(function(link) {
+      var popup = document.getElementById(link.dataset.popup);
+      var video = popup.querySelector('video');
+      link.addEventListener('click', function(event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        popup.showModal();
+        if (video) video.play().catch(function() {});
+      });
+      // The popup is exactly as big as its content, so a click on itself is a click outside.
+      popup.addEventListener('click', function(event) { if (event.target === popup) popup.close(); });
+      if (video) popup.addEventListener('close', function() { video.pause(); });
+    });
+
+    var boxes = Array.from(document.querySelectorAll('.checklist input'));
+    function countTicks() {
+      var n = boxes.filter(function(box) { return box.checked; }).length;
+      document.getElementById('total').textContent = n ? n + ' of 7 ticked. Klipboard does all seven.' : 'Nothing ticked yet. Lucky you.';
+    }
+    boxes.forEach(function(box) { box.addEventListener('change', countTicks); });
+    countTicks();
+
+    // Live numbers from GitHub. If it can't be reached, they stay hidden.
     (async function() {
       var api = 'https://api.github.com/repos/akai-49/Klipboard';
       var get = async function(url) {
@@ -1051,8 +484,9 @@
         var downloads = releases.flatMap(function(r) { return r.assets; })
           .filter(function(a) { return a.name.endsWith('.dmg'); })
           .reduce(function(sum, a) { return sum + a.download_count; }, 0);
-        document.getElementById('github-stats').textContent =
-          count(downloads, 'download') + ' and ' + count(repo.stargazers_count, 'star') + ' on GitHub';
+        document.getElementById('downloads').textContent = count(downloads, 'download');
+        document.getElementById('stars').textContent = count(repo.stargazers_count, 'star');
+        document.getElementById('stats').removeAttribute('data-empty');
       } catch (error) {}
     })();
   </script>
