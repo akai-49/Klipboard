@@ -30,10 +30,54 @@ final class SecretFilterTests: XCTestCase {
         XCTAssertTrue(shared("correct horse battery staple", name: "Comic about horses"))
     }
 
+    func testCopiedTablesAndSpecialSpacesAreHidden() {
+        for text in [
+            "Username\tbob smith\nPassword\thunter two", "Password:\u{00A0}hunter two", "Password\u{FF1A} hunter two",
+            "pass\u{200B}word: hunter two",
+        ] {
+            XCTAssertFalse(shared(text), text)
+        }
+    }
+
+    func testMessageCodesAreHidden() {
+        for text in [
+            "Your OTP for payment of Rs 500 is 482913", "482913 is your one-time passcode for Example Bank",
+            "Use 4829 as the PIN to open the door today", "Your 2FA code for Example: 482 913",
+        ] {
+            XCTAssertFalse(shared(text), text)
+        }
+    }
+
+    func testRecoveryPhrasesAndOtherKeysAreHidden() {
+        let phrase = "apple river stone cloud garden window table lamp ocean forest candle bridge"
+        XCTAssertFalse(shared(phrase))
+        XCTAssertFalse(shared((phrase + " " + phrase).replacingOccurrences(of: " ", with: "\n")))
+        for text in ["Wi-Fi key: green house", "backup codes: alpha beta", "seed phrase = one two", "passkey: one two"] {
+            XCTAssertFalse(shared(text), text)
+        }
+    }
+
+    func testSecretLinksAreHidden() {
+        for link in [
+            "https://hooks.slack" + ".com/services/T00/B00/abcdef", "https://discord" + ".com/api/webhooks/123/abcdef",
+            "https://files.example.com/a.pdf?X-Amz-Signature=abc123", "https://example.com/reset?reset_token=abc",
+            "https://example.com/share/1aB2cD3eF4gH5iJ6kL7mN8oP9qR0", "See https://example.com/s/1aB2cD3eF4gH5iJ6kL7mN8oP9qR0 for the file",
+        ] {
+            XCTAssertFalse(shared(link), link)
+        }
+        // A search page has long tracking codes in its address; a note from it must still be found.
+        let note = ClipItem.webNote(
+            text: "Game theory is the study of decisions", note: "good topic",
+            pageURL: "https://www.google.com/search?q=game&mstk=AUtExfB9c1Lkdpp2pcPgRDDZlAvDJ0klGlwT2Yz", pageTitle: "game", browser: nil
+        )!
+        XCTAssertTrue(SecretFilter.canShare(note))
+    }
+
     func testOrdinaryTextWithNumbersIsShared() {
         for text in [
             "Write to bob42@example.com about the invoice for December", "The new iPhone17 costs more than the old one did",
             "Passwords should be long and never reused anywhere", "Meet at 10:30, room 204", "She passed the exam on Monday", "Passengers: three adults and one child",
+            "Please pin the 2026 calendar poster to the wall", "https://example.com/blog/how-to-grow-tomatoes-in-2026",
         ] {
             XCTAssertTrue(shared(text), text)
         }

@@ -8,15 +8,19 @@ enum SecretFilter {
     )
     private static let urlCredentialsRegex = compile(#"https?://[^\s/:@]+:[^\s/@]+@"#, options: .caseInsensitive)
     private static let urlParamRegex = compile(
-        #"[?&#](?:token|access_token|api_key|apikey|key|password|pwd|secret|sig|signature|auth|code)=[^&\s#]+"#,
+        #"[?&#](?:[A-Za-z0-9_.-]{0,40}[_.-])?(?:token|apikey|key|password|pwd|secret|sig|signature|auth|code|session|sessionid|sid|jwt)=[^&\s#]+"#,
         options: .caseInsensitive
+    )
+    /// Addresses that let anyone who has them post messages.
+    private static let webhookRegex = compile(
+        #"(?:hooks\.slack\.com/|discord(?:app)?\.com/api/webhooks/|webhook\.office\.com/)"#, options: .caseInsensitive
     )
     private static let authHeaderRegex = compile(
         #"(?:^|[^A-Za-z0-9])(?:Bearer|Basic)[ \t]+\S{16,}"#,
         options: .caseInsensitive
     )
     private static let labelledSecretRegex = compile(
-        #"(?:(?:^|[^A-Za-z0-9])(?i:password|passwd|pwd|passcode|passphrase|pass|pin|otp|cvv|secret|token|api[\s_-]?key|access[\s_-]?key|private[\s_-]?key|client[\s_-]?secret|credentials|contraseña|passwort|mot[\s_-]+de[\s_-]+passe|senha)|[a-z](?:Password|Passwd|Pwd|Passcode|Passphrase|Pass|PIN|Pin|OTP|Otp|CVV|Cvv|Secret|Token|ApiKey|AccessKey|PrivateKey|ClientSecret|Credentials))(?:s|[_-][A-Za-z0-9_-]{0,20})?["']?(?:[ \t]*(?:[:=→|]|=>|->|[-–—][ \t])[ \t]*(?:\r?\n[ \t]*)?|[ \t]+(?i:is)[ \t]+|[ \t]*\r?\n[ \t]*)["']?[^\s"']+"#
+        #"(?:(?:^|[^A-Za-z0-9])(?i:password|passwd|pwd|passcode|passphrase|pass|pin|otp|cvv|secret|token|api[\s_-]?key|access[\s_-]?key|private[\s_-]?key|client[\s_-]?secret|credentials|passkey|(?:wi-?fi|network|recovery|backup|encryption|security|license)[\s_-](?:key|code|phrase)|seed[\s_-]phrase|contraseña|passwort|mot[\s_-]+de[\s_-]+passe|senha)|[a-z](?:Password|Passwd|Pwd|Passcode|Passphrase|Pass|PIN|Pin|OTP|Otp|CVV|Cvv|Secret|Token|ApiKey|AccessKey|PrivateKey|ClientSecret|Credentials))(?:s|[_-][A-Za-z0-9_-]{0,20})?["']?(?:[ \t]*(?:[:=→|\t]|=>|->|[-–—][ \t])[ \t]*(?:\r?\n[ \t]*)?|[ \t]+(?i:is)[ \t]+|[ \t]*\r?\n[ \t]*)["']?[^\s"']+"#
     )
     /// "password hunter2": no separator, but the next word has a digit.
     private static let labelThenDigitsRegex = compile(
@@ -26,12 +30,12 @@ enum SecretFilter {
         #"(?i)(?:^|[^a-z])(?:password|passwd|pwd|passcode|passphrase|pin|otp|cvv|secret|token|credentials?|login|api[ _-]?key|contraseña|passwort|senha)(?![a-z])"#
     )
     private static let emailRegex = compile(#"^[^\s@]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$"#)
-    private static let codeAfterLabelRegex = compile(
-        #"(?i)\b(?:verification|security|login|one[- ]time) code\b[\s\S]{0,40}?\b\d{4,8}\b"#
-    )
-    private static let codeBeforeLabelRegex = compile(
-        #"(?i)\b\d{4,8}\b[\s\S]{0,40}?\b(?:verification|security|login|one[- ]time) code\b"#
-    )
+    private static let codeName = #"(?:\b(?:otp|2fa|passcode)\b|\bone[- ]time\b|\b(?:verification|security|login|access|backup|recovery) codes?\b)"#
+    private static let codeNumber = #"(?<!\d)\d{3,4}[ -]?\d{1,4}(?!\d)"#
+    private static let codeAfterNameRegex = compile("(?i)" + codeName + #"[\s\S]{0,60}?"# + codeNumber)
+    private static let codeBeforeNameRegex = compile("(?i)" + codeNumber + #"[\s\S]{0,60}?"# + codeName)
+    /// "Use 4829 as the PIN": closer together, because "pin" is also an ordinary word.
+    private static let numberThenPinRegex = compile(#"(?i)(?<!\d)\d{4,8}(?!\d)[^.\n]{0,12}\bpin\b"#)
     private static let cardCandidateRegex = compile(#"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)"#)
 
     private static let trailingPunctuation: Set<Character> = [".", ",", ":", ";"]
@@ -57,12 +61,15 @@ enum SecretFilter {
         if [item.customName, item.note].contains(where: { $0.map { hasMatch(labelRegex, in: $0) } ?? false }) {
             return false
         }
-        if isShortLogin(item.text ?? "") { return false }
+        let text = normalized(item.text ?? "")
+        if isShortLogin(text) || isRecoveryPhrase(text) { return false }
+        // Not for web notes: search pages have long tracking codes in their address.
+        if !item.isWebNote, hasPrivateLink(text) { return false }
 
         let fields = [item.text, item.note, item.customName, item.autoTitle, item.pageTitle, item.pageURL]
         for field in fields {
             guard let field, !field.isEmpty else { continue }
-            if containsSecret(field) {
+            if containsSecret(normalized(field)) {
                 return false
             }
         }
@@ -80,6 +87,37 @@ enum SecretFilter {
         }
     }
 
+    /// Copied web pages and tables use other spaces and invisible characters that would hide a label.
+    private static func normalized(_ text: String) -> String {
+        var result = ""
+        result.reserveCapacity(text.utf8.count)
+        for scalar in text.unicodeScalars {
+            switch scalar.value {
+            case 0x200B...0x200F, 0x2060, 0xFEFF, 0x00AD: continue
+            case 0xFF1A: result.unicodeScalars.append(":")
+            case 0x09, 0x0A, 0x0D: result.unicodeScalars.append(scalar)
+            default: result.unicodeScalars.append(scalar.properties.isWhitespace ? " " : scalar)
+            }
+        }
+        return result
+    }
+
+    /// A crypto wallet's recovery phrase: 12 to 24 short lowercase words and nothing else.
+    private static func isRecoveryPhrase(_ text: String) -> Bool {
+        let words = text.split(maxSplits: 24, whereSeparator: \.isWhitespace)
+        return [12, 15, 18, 21, 24].contains(words.count)
+            && words.allSatisfy { (3...8).contains($0.count) && $0.allSatisfy { ("a"..."z").contains($0) } }
+    }
+
+    /// A link with a long random part, such as a shared file: whoever has the link can open it.
+    private static func hasPrivateLink(_ text: String) -> Bool {
+        text.split(whereSeparator: \.isWhitespace).contains { word in
+            word.contains("://") && word.split(whereSeparator: { "/?&=#.:".contains($0) }).contains {
+                $0.count >= 24 && !$0.contains("-") && isRandomKeyWord($0)
+            }
+        }
+    }
+
     private static func containsSecret(_ text: String) -> Bool {
         let range = NSRange(text.startIndex..<text.endIndex, in: text)
 
@@ -87,11 +125,13 @@ enum SecretFilter {
             || hasMatch(knownKeyRegex, in: text, range: range)
             || hasMatch(urlCredentialsRegex, in: text, range: range)
             || hasMatch(urlParamRegex, in: text, range: range)
+            || hasMatch(webhookRegex, in: text, range: range)
             || hasMatch(authHeaderRegex, in: text, range: range)
             || hasMatch(labelledSecretRegex, in: text, range: range)
             || hasMatch(labelThenDigitsRegex, in: text, range: range)
-            || hasMatch(codeAfterLabelRegex, in: text, range: range)
-            || hasMatch(codeBeforeLabelRegex, in: text, range: range) {
+            || hasMatch(codeAfterNameRegex, in: text, range: range)
+            || hasMatch(numberThenPinRegex, in: text, range: range)
+            || hasMatch(codeBeforeNameRegex, in: text, range: range) {
             return true
         }
 
