@@ -3,10 +3,32 @@ import AppKit
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let coordinator = AppCoordinator()
+    private var hasFinishedLaunching = false
+    private var pendingURLs: [URL] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = Self.makeEditMenu()
         coordinator.start()
+        hasFinishedLaunching = true
+        let urls = pendingURLs
+        pendingURLs.removeAll()
+        handleOpenURLs(urls)
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        if hasFinishedLaunching {
+            handleOpenURLs(urls)
+        } else {
+            pendingURLs.append(contentsOf: urls)
+        }
+    }
+
+    private func handleOpenURLs(_ urls: [URL]) {
+        for url in urls {
+            if let note = NoteLink.note(from: url) {
+                coordinator.promptToSave(note)
+            }
+        }
     }
 
     /// Saving happens in the background; without this, quitting right after a change could lose it.

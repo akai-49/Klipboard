@@ -131,6 +131,17 @@ cat > "${APP_BUNDLE}/Contents/Info.plist" <<EOF
 	<string>${FEED_URL}</string>
 	<key>SUPublicEDKey</key>
 	<string>${PUBLIC_ED_KEY}</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>${BUNDLE_ID}</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>klipboard</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
 EOF

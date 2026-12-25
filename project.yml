@@ -34,6 +34,10 @@ targets:
         NSHumanReadableCopyright: ""
         SUFeedURL: https://github.com/akai-49/Klipboard/releases/latest/download/appcast.xml
         SUPublicEDKey: J33A69WX1gOngjrcoES+PpHGRkbg/DSzWQrpbXrkUqw=
+        CFBundleURLTypes:
+          - CFBundleURLName: com.abhishek.Klipboard
+            CFBundleURLSchemes:
+              - klipboard
     entitlements:
       path: Klipboard/Resources/Klipboard.entitlements
       properties:

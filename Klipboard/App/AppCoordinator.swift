@@ -16,6 +16,8 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
     private var panel: FloatingPanel?
     private var settingsWindow: NSWindow?
     private var welcomeWindow: NSWindow?
+    private var notePromptWindow: NSWindow?
+    private let notePromptModel = NotePromptModel()
     private var hasPromptedOnLaunch = false
     private var previousApp: NSRunningApplication?
     /// False when the panel was opened from Klipboard's own Settings, which should then stay in front.
@@ -340,6 +342,53 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
         window.contentViewController = nil
     }
 
+    func promptToSave(_ note: SavedNote) {
+        panel?.dismiss()
+        let isOpen = notePromptWindow?.isVisible == true
+        // Keep the user's in-progress note if a second link arrives while they are typing.
+        if !(isOpen && !notePromptModel.noteText.isEmpty) {
+            notePromptModel.savedNote = note
+            notePromptModel.noteText = ""
+        }
+        if notePromptWindow == nil {
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 440, height: 290),
+                styleMask: [.titled, .closable],
+                backing: .buffered,
+                defer: false
+            )
+            window.isReleasedWhenClosed = false
+            window.title = "Save Web Note"
+            window.delegate = self
+            let view = NotePromptView(
+                model: notePromptModel,
+                onSave: { [weak self] saved in
+                    if let item = saved.item {
+                        self?.viewModel.addWebNote(item)
+                    }
+                    self?.closeNotePromptWindow()
+                },
+                onCancel: { [weak self] in
+                    self?.closeNotePromptWindow()
+                }
+            )
+            window.contentViewController = NSHostingController(rootView: view)
+            window.center()
+            notePromptWindow = window
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        notePromptWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    private func closeNotePromptWindow() {
+        notePromptModel.noteText = ""
+        notePromptModel.savedNote = nil
+        guard let window = notePromptWindow else { return }
+        notePromptWindow = nil
+        window.close()
+        window.contentViewController = nil
+    }
+
     // MARK: NSWindowDelegate
 
     nonisolated func windowWillClose(_ notification: Notification) {
@@ -351,6 +400,11 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
                 }
                 self.welcomeWindow?.contentViewController = nil
                 self.welcomeWindow = nil
+            } else if let window = notification.object as? NSWindow, window === self.notePromptWindow {
+                self.notePromptModel.noteText = ""
+                self.notePromptModel.savedNote = nil
+                self.notePromptWindow?.contentViewController = nil
+                self.notePromptWindow = nil
             }
         }
     }
