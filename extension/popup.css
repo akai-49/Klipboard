@@ -28,6 +28,11 @@
   box-sizing: border-box;
 }
 
+/* Sections set their own display, which would win over the hidden attribute. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   width: 340px;
