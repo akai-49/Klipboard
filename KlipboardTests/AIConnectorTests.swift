@@ -222,6 +222,25 @@ final class AIConnectorTests: XCTestCase {
         XCTAssertThrowsError(try translocated.connect(.claudeDesktop))
     }
 
+    func testAntigravityAndGeminiCLIAreToldApart() throws {
+        let antigravityDir = tempHome.appendingPathComponent(".gemini/antigravity-cli", isDirectory: true)
+        try FileManager.default.createDirectory(at: antigravityDir, withIntermediateDirectories: true)
+
+        let connector = makeConnector()
+        XCTAssertEqual(connector.state(.antigravity), .manual)
+        XCTAssertEqual(connector.state(.geminiCLI), .notFound)
+        XCTAssertEqual(
+            connector.manualSteps(.antigravity),
+            "agy mcp add klipboard -- \"\(executable.path)\" --mcp"
+        )
+
+        let geminiSettings = tempHome.appendingPathComponent(".gemini/settings.json")
+        try Data("{}".utf8).write(to: geminiSettings)
+
+        XCTAssertEqual(connector.state(.antigravity), .manual)
+        XCTAssertEqual(connector.state(.geminiCLI), .off)
+    }
+
     private func makeConnector() -> AIConnector {
         AIConnector(home: tempHome, executable: executable, applications: tempApps)
     }

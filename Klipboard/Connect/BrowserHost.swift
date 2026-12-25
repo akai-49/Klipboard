@@ -10,15 +10,18 @@ final class BrowserHost {
     private let inbox: NoteInbox
     private let reader: HistoryReader
     private let isAppRunning: () -> Bool
+    private let isEnabled: () -> Bool
 
     init(
         inbox: NoteInbox,
         reader: HistoryReader,
-        isAppRunning: @escaping () -> Bool = BrowserHost.isMainAppRunning
+        isAppRunning: @escaping () -> Bool = BrowserHost.isMainAppRunning,
+        isEnabled: @escaping () -> Bool = { Prefs.browserNotes }
     ) {
         self.inbox = inbox
         self.reader = reader
         self.isAppRunning = isAppRunning
+        self.isEnabled = isEnabled
     }
 
     static func isBrowserLaunch(_ arguments: [String]) -> Bool {
@@ -33,7 +36,7 @@ final class BrowserHost {
         let host = BrowserHost(inbox: NoteInbox(), reader: HistoryReader())
         if let message = readMessage(from: FileHandle.standardInput) {
             let response = host.reply(to: message)
-            FileHandle.standardOutput.write(frame(response))
+            try? FileHandle.standardOutput.write(contentsOf: frame(response))
         }
         return true
     }
@@ -71,6 +74,9 @@ final class BrowserHost {
     }
 
     private func handleSave(_ request: Request) -> Data {
+        guard isEnabled() else {
+            return encode(ErrorReply(error: "Browser notes are off. Open Klipboard, go to Settings → Connect and turn on browser notes."))
+        }
         let savedNote = SavedNote(
             text: request.text ?? "",
             note: request.note,
@@ -90,6 +96,9 @@ final class BrowserHost {
     }
 
     private func handleList(_ request: Request) -> Data {
+        guard isEnabled() else {
+            return encode(ErrorReply(error: "Browser notes are off. Open Klipboard, go to Settings → Connect and turn on browser notes."))
+        }
         guard let url = request.url,
               let matchingNotes = reader.notes(onPage: url) else {
             return encode(ErrorReply(error: "Only http and https pages are supported."))

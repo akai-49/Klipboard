@@ -48,31 +48,46 @@ final class NoteInbox {
         try data.write(to: fileURL, options: .atomic)
     }
 
-    func empty(_ save: (SavedNote) -> Void) {
+    /// Reads waiting notes without moving, renaming, or deleting any file.
+    func waiting() -> [SavedNote] {
+        readPending(setAsideBroken: false).map(\.note)
+    }
+
+    func empty(_ save: ([SavedNote]) -> Void) {
+        let pending = readPending(setAsideBroken: true)
+        guard !pending.isEmpty else { return }
+
+        save(pending.map(\.note))
+        let fm = FileManager.default
+        for entry in pending {
+            // Remove only after save returns so a crash cannot lose the note.
+            try? fm.removeItem(at: entry.url)
+        }
+    }
+
+    private func readPending(setAsideBroken: Bool) -> [(url: URL, note: SavedNote)] {
         let fm = FileManager.default
         guard let urls = try? fm.contentsOfDirectory(
             at: folder,
             includingPropertiesForKeys: nil,
             options: [.skipsHiddenFiles]
-        ) else { return }
+        ) else { return [] }
 
         let decoder = JSONDecoder()
         var pending: [(url: URL, note: SavedNote)] = []
         for url in urls where url.pathExtension.lowercased() == "json" {
             guard let data = try? Data(contentsOf: url),
                   let note = try? decoder.decode(SavedNote.self, from: data) else {
-                setAsideBrokenFile(at: url)
+                if setAsideBroken {
+                    setAsideBrokenFile(at: url)
+                }
                 continue
             }
             pending.append((url, note))
         }
 
         pending.sort { $0.note.createdAt < $1.note.createdAt }
-        for entry in pending {
-            save(entry.note)
-            // Remove only after save returns so a crash cannot lose the note.
-            try? fm.removeItem(at: entry.url)
-        }
+        return pending
     }
 
     func watch(_ onChange: @escaping () -> Void) {

@@ -4,6 +4,7 @@ enum AIApp: CaseIterable, Identifiable, Hashable {
     case claudeDesktop
     case claudeCode
     case chatGPT
+    case antigravity
     case geminiCLI
     case gemini
     case cursor
@@ -15,6 +16,7 @@ enum AIApp: CaseIterable, Identifiable, Hashable {
         case .claudeDesktop: return "Claude Desktop"
         case .claudeCode: return "Claude Code"
         case .chatGPT: return "ChatGPT and Codex"
+        case .antigravity: return "Antigravity"
         case .geminiCLI: return "Gemini CLI"
         case .gemini: return "Gemini (Mac app)"
         case .cursor: return "Cursor"
@@ -70,7 +72,7 @@ struct AIConnector {
         guard isFound(app) else { return .notFound }
 
         switch app {
-        case .claudeCode, .gemini:
+        case .claudeCode, .gemini, .antigravity:
             return .manual
         case .claudeDesktop, .cursor, .geminiCLI:
             return jsonState(at: settingsURL(for: app))
@@ -86,7 +88,7 @@ struct AIConnector {
         }
 
         switch app {
-        case .claudeCode, .gemini:
+        case .claudeCode, .gemini, .antigravity:
             return
         case .claudeDesktop, .cursor, .geminiCLI:
             try connectJSON(at: settingsURL(for: app))
@@ -97,7 +99,7 @@ struct AIConnector {
 
     func disconnect(_ app: AIApp) throws {
         switch app {
-        case .claudeCode, .gemini:
+        case .claudeCode, .gemini, .antigravity:
             return
         case .claudeDesktop, .cursor, .geminiCLI:
             try disconnectJSON(at: settingsURL(for: app))
@@ -110,9 +112,12 @@ struct AIConnector {
         switch app {
         case .claudeCode:
             return "claude mcp add --scope user klipboard -- \"\(executable.path)\" --mcp"
+        case .antigravity:
+            return "agy mcp add klipboard -- \"\(executable.path)\" --mcp"
         case .gemini:
             return """
-            Open Gemini → Settings → Local MCP and add Klipboard:
+            In Gemini, open Settings → Connected Apps → Custom → Local MCP and add:
+            Name: klipboard
             Command: \(executable.path)
             Args: --mcp
             """
@@ -137,6 +142,12 @@ struct AIConnector {
     // MARK: - Discovery
 
     private func isFound(_ app: AIApp) -> Bool {
+        var isDir: ObjCBool = false
+        if app == .geminiCLI {
+            let file = settingsURL(for: .geminiCLI)
+            return FileManager.default.fileExists(atPath: file.path, isDirectory: &isDir) && !isDir.boolValue
+        }
+
         let folder: URL
         switch app {
         case .claudeDesktop:
@@ -144,7 +155,9 @@ struct AIConnector {
         case .cursor:
             folder = home.appendingPathComponent(".cursor", isDirectory: true)
         case .geminiCLI:
-            folder = home.appendingPathComponent(".gemini", isDirectory: true)
+            return false
+        case .antigravity:
+            folder = home.appendingPathComponent(".gemini/antigravity-cli", isDirectory: true)
         case .chatGPT:
             folder = home.appendingPathComponent(".codex", isDirectory: true)
         case .claudeCode:
@@ -152,7 +165,6 @@ struct AIConnector {
         case .gemini:
             folder = applications.appendingPathComponent("Gemini.app", isDirectory: true)
         }
-        var isDir: ObjCBool = false
         return FileManager.default.fileExists(atPath: folder.path, isDirectory: &isDir) && isDir.boolValue
     }
 
@@ -164,6 +176,8 @@ struct AIConnector {
             return home.appendingPathComponent(".cursor/mcp.json")
         case .geminiCLI:
             return home.appendingPathComponent(".gemini/settings.json")
+        case .antigravity:
+            return home.appendingPathComponent(".gemini/antigravity-cli")
         case .chatGPT:
             return home.appendingPathComponent(".codex/config.toml")
         case .claudeCode:

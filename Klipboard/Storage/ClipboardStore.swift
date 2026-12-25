@@ -148,6 +148,11 @@ final class ClipboardStore {
         }
     }
 
+    /// Blocks until queued JSON writes are done, without waiting for file copies.
+    func waitForHistorySave() {
+        ioQueue.sync {}
+    }
+
     /// Blocks until queued file work is done.
     func waitForDisk() {
         fileCopyQueue.sync {}

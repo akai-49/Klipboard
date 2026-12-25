@@ -158,7 +158,7 @@ final class MCPTools {
         }
 
         let allMatches: [ClipItem]
-        if let rawURL = args["page_url"] {
+        if let rawURL = args["page_url"], !(rawURL is NSNull) {
             guard let urlString = rawURL as? String,
                   let pageNotes = reader.notes(onPage: urlString) else {
                 return .invalidParams("'page_url' must be an http or https URL.")
@@ -196,7 +196,7 @@ final class MCPTools {
         }
 
         var note: String?
-        if let rawNote = args["note"] {
+        if let rawNote = args["note"], !(rawNote is NSNull) {
             guard let value = rawNote as? String else {
                 return .invalidParams("'note' must be a string.")
             }
@@ -204,7 +204,7 @@ final class MCPTools {
         }
 
         var pageTitle: String?
-        if let rawTitle = args["page_title"] {
+        if let rawTitle = args["page_title"], !(rawTitle is NSNull) {
             guard let value = rawTitle as? String else {
                 return .invalidParams("'page_title' must be a string.")
             }
@@ -291,7 +291,7 @@ final class MCPTools {
     }
 
     private func parseOptionalDate(_ raw: Any?, isUpperBound: Bool, field: String) -> Result<DateBound?, ParamError> {
-        guard let raw else { return .success(nil) }
+        guard let raw, !(raw is NSNull) else { return .success(nil) }
         guard let text = raw as? String else {
             return .failure(ParamError(message: "'\(field)' must be an ISO 8601 date string."))
         }
@@ -335,7 +335,7 @@ final class MCPTools {
     }
 
     private func parseLimit(_ raw: Any?) -> Result<Int, ParamError> {
-        guard let raw else { return .success(Self.defaultLimit) }
+        guard let raw, !(raw is NSNull) else { return .success(Self.defaultLimit) }
         guard let number = raw as? NSNumber,
               CFGetTypeID(number) != CFBooleanGetTypeID() else {
             return .failure(ParamError(message: "'limit' must be an integer."))

@@ -283,7 +283,7 @@ final class MCPServerTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: historyURL), beforeHistory)
 
         var saved: [SavedNote] = []
-        inbox.empty { saved.append($0) }
+        inbox.empty { saved.append(contentsOf: $0) }
         XCTAssertEqual(saved.count, 1)
         XCTAssertEqual(saved.first?.text, "Saved quote")
         XCTAssertEqual(saved.first?.pageURL, "https://example.com/post")
@@ -456,5 +456,68 @@ final class MCPServerTests: XCTestCase {
             ],
         ], to: server))
         XCTAssertEqual((badDate["error"] as? [String: Any])?["code"] as? Int, -32602)
+    }
+
+    func testWaitingNotesAreFound() throws {
+        let (server, inbox) = makeServer()
+        let addResult = try callTool("add_note", arguments: [
+            "text": "Fresh inbox quote",
+            "page_url": "https://example.com/fresh",
+            "page_title": "Fresh",
+        ], on: server)
+        XCTAssertEqual(addResult["isError"] as? Bool, false)
+
+        let inboxFiles = try FileManager.default.contentsOfDirectory(
+            at: inbox.folder,
+            includingPropertiesForKeys: nil
+        ).filter { $0.pathExtension.lowercased() == "json" }
+        XCTAssertEqual(inboxFiles.count, 1)
+
+        let searchResult = try callTool("search_notes", arguments: ["query": "Fresh inbox"], on: server)
+        XCTAssertEqual(searchResult["isError"] as? Bool, false)
+        XCTAssertTrue(try resultText(searchResult).contains("Fresh inbox quote"))
+    }
+
+    func testNullMeansNotGiven() throws {
+        let existing = try XCTUnwrap(ClipItem.webNote(
+            text: "Nullable argument note",
+            note: nil,
+            pageURL: "https://example.com/null",
+            pageTitle: "Null Test",
+            browser: "Safari"
+        ))
+        try writeHistory([existing])
+
+        let (server, inbox) = makeServer()
+
+        let searchResult = try callTool("search_notes", arguments: [
+            "query": "Nullable",
+            "after": NSNull(),
+            "before": NSNull(),
+            "limit": NSNull(),
+        ], on: server)
+        XCTAssertEqual(searchResult["isError"] as? Bool, false)
+        XCTAssertTrue(try resultText(searchResult).contains("Nullable argument note"))
+
+        let listResult = try callTool("list_notes", arguments: [
+            "page_url": NSNull(),
+            "limit": NSNull(),
+        ], on: server)
+        XCTAssertEqual(listResult["isError"] as? Bool, false)
+        XCTAssertTrue(try resultText(listResult).contains("Nullable argument note"))
+
+        let addResult = try callTool("add_note", arguments: [
+            "text": "Added with nulls",
+            "page_url": "https://example.com/added",
+            "note": NSNull(),
+            "page_title": NSNull(),
+        ], on: server)
+        XCTAssertEqual(addResult["isError"] as? Bool, false)
+
+        var saved: [SavedNote] = []
+        inbox.empty { saved.append(contentsOf: $0) }
+        XCTAssertEqual(saved.count, 1)
+        XCTAssertNil(saved.first?.note)
+        XCTAssertNil(saved.first?.pageTitle)
     }
 }

@@ -38,13 +38,15 @@ final class MCPServer {
                 var line = Data(buffer[..<newline])
                 buffer.removeSubrange(...newline)
                 if line.last == 0x0D { line.removeLast() }
-                Self.writeReplyIfNeeded(for: line, using: self, to: output)
+                if !Self.writeReplyIfNeeded(for: line, using: self, to: output) {
+                    return
+                }
             }
         }
 
         if !buffer.isEmpty {
             if buffer.last == 0x0D { buffer.removeLast() }
-            Self.writeReplyIfNeeded(for: buffer, using: self, to: output)
+            _ = Self.writeReplyIfNeeded(for: buffer, using: self, to: output)
         }
     }
 
@@ -175,10 +177,11 @@ final class MCPServer {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
     }
 
-    private static func writeReplyIfNeeded(for line: Data, using server: MCPServer, to output: FileHandle) {
-        guard !line.isEmpty, let reply = server.reply(to: line) else { return }
-        output.write(reply)
-        output.write(Data([0x0A]))
+    private static func writeReplyIfNeeded(for line: Data, using server: MCPServer, to output: FileHandle) -> Bool {
+        guard !line.isEmpty, let reply = server.reply(to: line) else { return true }
+        var framed = reply
+        framed.append(0x0A)
+        return (try? output.write(contentsOf: framed)) != nil
     }
 
     private func resultResponse(id: Any, result: [String: Any]) -> Data {

@@ -8,6 +8,7 @@ struct ConnectSettings: View {
 
     @State private var installedBrowsers: [String] = []
     @State private var browserError: String?
+    @State private var revertingBrowserNotes = false
     @State private var appStates: [AIApp: AIConnector.State] = [:]
     @State private var appErrors: [AIApp: String] = [:]
 
@@ -43,8 +44,11 @@ struct ConnectSettings: View {
                             browserError = nil
                         } catch {
                             browserError = error.localizedDescription
+                            revertingBrowserNotes = true
                             browserNotes = false
                         }
+                    } else if revertingBrowserNotes {
+                        revertingBrowserNotes = false
                     } else {
                         browserConnector.disconnect()
                     }

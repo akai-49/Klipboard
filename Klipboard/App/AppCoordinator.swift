@@ -114,11 +114,13 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
     }
 
     private func drainNoteInbox() {
-        noteInbox.empty { savedNote in
-            if let item = savedNote.item {
-                viewModel.addWebNote(item)
-                store.waitForDisk()
+        noteInbox.empty { savedNotes in
+            for savedNote in savedNotes {
+                if let item = savedNote.item {
+                    viewModel.addWebNote(item)
+                }
             }
+            store.waitForHistorySave()
         }
     }
 

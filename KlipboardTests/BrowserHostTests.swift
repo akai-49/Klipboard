@@ -15,10 +15,15 @@ final class BrowserHostTests: XCTestCase {
         try? FileManager.default.removeItem(at: folder)
     }
 
-    private func makeHost(isAppRunning: Bool = true) -> (host: BrowserHost, inbox: NoteInbox) {
+    private func makeHost(isAppRunning: Bool = true, isEnabled: Bool = true) -> (host: BrowserHost, inbox: NoteInbox) {
         let inbox = NoteInbox(folder: folder.appendingPathComponent("inbox", isDirectory: true))
         let reader = HistoryReader(folder: folder)
-        let host = BrowserHost(inbox: inbox, reader: reader, isAppRunning: { isAppRunning })
+        let host = BrowserHost(
+            inbox: inbox,
+            reader: reader,
+            isAppRunning: { isAppRunning },
+            isEnabled: { isEnabled }
+        )
         return (host, inbox)
     }
 
@@ -55,7 +60,7 @@ final class BrowserHostTests: XCTestCase {
         XCTAssertEqual(reply["running"] as? Bool, true)
 
         var saved: [SavedNote] = []
-        inbox.empty { saved.append($0) }
+        inbox.empty { saved.append(contentsOf: $0) }
         XCTAssertEqual(saved.count, 1)
         XCTAssertEqual(saved.first?.text, "Important quote")
         XCTAssertEqual(saved.first?.note, "read later")
@@ -74,8 +79,32 @@ final class BrowserHostTests: XCTestCase {
 
         XCTAssertEqual(reply["ok"] as? Bool, false)
         var saved: [SavedNote] = []
-        inbox.empty { saved.append($0) }
+        inbox.empty { saved.append(contentsOf: $0) }
         XCTAssertTrue(saved.isEmpty)
+    }
+
+    func testRefusesWhenBrowserNotesAreOff() throws {
+        let (host, inbox) = makeHost(isEnabled: false)
+        let expectedError = "Browser notes are off. Open Klipboard, go to Settings → Connect and turn on browser notes."
+
+        let pingReply = try send(["type": "ping"], to: host)
+        XCTAssertEqual(pingReply["ok"] as? Bool, true)
+
+        let saveReply = try send([
+            "type": "save",
+            "text": "Blocked quote",
+            "url": "https://example.com/post",
+        ], to: host)
+        XCTAssertEqual(saveReply["ok"] as? Bool, false)
+        XCTAssertEqual(saveReply["error"] as? String, expectedError)
+
+        var saved: [SavedNote] = []
+        inbox.empty { saved.append(contentsOf: $0) }
+        XCTAssertTrue(saved.isEmpty)
+
+        let listReply = try send(["type": "list", "url": "https://example.com/post"], to: host)
+        XCTAssertEqual(listReply["ok"] as? Bool, false)
+        XCTAssertEqual(listReply["error"] as? String, expectedError)
     }
 
     func testListIgnoresPageFragment() throws {

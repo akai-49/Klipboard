@@ -38,7 +38,7 @@ final class NoteInboxTests: XCTestCase {
 
         let reader = NoteInbox(folder: tempFolder)
         var received: [SavedNote] = []
-        reader.empty { received.append($0) }
+        reader.empty { received.append(contentsOf: $0) }
 
         XCTAssertEqual(received, [older, newer])
         let remaining = try FileManager.default.contentsOfDirectory(
@@ -63,14 +63,63 @@ final class NoteInboxTests: XCTestCase {
         try Data("not valid json".utf8).write(to: brokenURL)
 
         var received: [SavedNote] = []
-        inbox.empty { received.append($0) }
+        inbox.empty { received.append(contentsOf: $0) }
 
         XCTAssertEqual(received, [good])
         XCTAssertFalse(FileManager.default.fileExists(atPath: brokenURL.path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: tempFolder.appendingPathComponent("x.json.bad").path))
 
-        inbox.empty { received.append($0) }
+        inbox.empty { received.append(contentsOf: $0) }
         XCTAssertEqual(received.count, 1)
+    }
+
+    func testAllNotesAreSavedBeforeFilesAreDeleted() throws {
+        let inbox = NoteInbox(folder: tempFolder)
+        for index in 1...3 {
+            let note = SavedNote(
+                text: "Quote \(index)",
+                note: nil,
+                pageURL: "https://example.com/\(index)",
+                pageTitle: "Page \(index)",
+                browser: "Safari",
+                createdAt: Date(timeIntervalSince1970: TimeInterval(index * 100))
+            )
+            try inbox.add(note)
+        }
+
+        var saveCalls = 0
+        inbox.empty { notes in
+            saveCalls += 1
+            XCTAssertEqual(notes.count, 3)
+            let files = (try? FileManager.default.contentsOfDirectory(
+                at: tempFolder,
+                includingPropertiesForKeys: nil
+            ).filter { $0.pathExtension.lowercased() == "json" }) ?? []
+            XCTAssertEqual(files.count, 3)
+        }
+
+        XCTAssertEqual(saveCalls, 1)
+        let remaining = try FileManager.default.contentsOfDirectory(
+            at: tempFolder,
+            includingPropertiesForKeys: nil
+        ).filter { $0.pathExtension.lowercased() == "json" }
+        XCTAssertTrue(remaining.isEmpty)
+    }
+
+    func testReadingWaitingNotesChangesNothing() throws {
+        let inboxFolder = tempFolder.appendingPathComponent("inbox", isDirectory: true)
+        try FileManager.default.createDirectory(at: inboxFolder, withIntermediateDirectories: true)
+        let brokenURL = inboxFolder.appendingPathComponent("x.json")
+        let brokenBytes = Data("not valid json".utf8)
+        try brokenBytes.write(to: brokenURL)
+
+        let inbox = NoteInbox(folder: inboxFolder)
+        XCTAssertTrue(inbox.waiting().isEmpty)
+        XCTAssertTrue(HistoryReader(folder: tempFolder).items().isEmpty)
+
+        XCTAssertEqual(try Data(contentsOf: brokenURL), brokenBytes)
+        let contents = try FileManager.default.contentsOfDirectory(atPath: inboxFolder.path)
+        XCTAssertEqual(contents, ["x.json"])
     }
 
     func testWatchReportsANewNote() throws {
