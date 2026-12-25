@@ -110,7 +110,7 @@ struct ConnectSettings: View {
         } header: {
             Text("AI apps")
         } footer: {
-            note("Restart the app after connecting.")
+            note("After connecting, quit the app with ⌘Q, then open it again. Closing its window is not enough.")
         }
     }
 
