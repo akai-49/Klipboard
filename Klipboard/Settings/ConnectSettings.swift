@@ -92,7 +92,7 @@ struct ConnectSettings: View {
             Toggle("Let them add notes", isOn: $aiAddNotes)
                 .disabled(!aiAccess)
 
-            note("When an AI app reads a note, that text goes to the company behind the app, such as Anthropic, OpenAI or Google. Passwords skipped by Klipboard are never included.")
+            note("When an AI app reads a note, that text goes to the company behind the app, such as Anthropic, OpenAI or Google. Klipboard hides single words and anything that looks like a password, code or key. It can't recognize every password, so keep clipboard history off if you copy sensitive text.")
         }
     }
 

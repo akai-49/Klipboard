@@ -127,7 +127,7 @@ final class MCPTools {
         case .failure(let error): return .invalidParams(error.message)
         }
 
-        let matches = reader.items()
+        let matches = shareableItems()
             .filter { item in
                 if webNotesOnly {
                     guard item.isWebNote else { return false }
@@ -160,12 +160,14 @@ final class MCPTools {
         let allMatches: [ClipItem]
         if let rawURL = args["page_url"], !(rawURL is NSNull) {
             guard let urlString = rawURL as? String,
-                  let pageNotes = reader.notes(onPage: urlString) else {
+                  let targetURL = HistoryReader.normalizedWebURL(urlString) else {
                 return .invalidParams("'page_url' must be an http or https URL.")
             }
-            allMatches = pageNotes
+            allMatches = shareableItems().filter {
+                $0.isWebNote && HistoryReader.normalizedWebURL($0.pageURL) == targetURL
+            }
         } else {
-            allMatches = reader.items().filter(\.isWebNote)
+            allMatches = shareableItems().filter(\.isWebNote)
         }
 
         let matches = allMatches.prefix(limit)
@@ -181,7 +183,7 @@ final class MCPTools {
             return .invalidParams("'id' must be a valid UUID.")
         }
 
-        guard let item = reader.items().first(where: { $0.isWebNote && $0.id == id }) else {
+        guard let item = shareableItems().first(where: { $0.isWebNote && $0.id == id }) else {
             return .result(text: "No web note found with id \(id.uuidString).", isError: false)
         }
         return .result(text: formatNotes([item], truncateQuote: false), isError: false)
@@ -228,6 +230,10 @@ final class MCPTools {
             return .result(text: "Could not save note in Klipboard.", isError: true)
         }
         return .result(text: "Saved note to Klipboard inbox (id: \(savedNote.id.uuidString)).", isError: false)
+    }
+
+    private func shareableItems() -> [ClipItem] {
+        reader.items().filter(SecretFilter.canShare)
     }
 
     // MARK: - Formatting
@@ -414,7 +420,7 @@ final class MCPTools {
         [
             "name": "search_clipboard",
             "title": "Search Clipboard History",
-            "description": "Search plain-text clipboard history by keyword and optional date range. Use this when looking for something the user copied that was not saved as a web note.",
+            "description": "Search plain-text clipboard history by keyword and optional date range. Use this when looking for something the user copied that was not saved as a web note. Single words and anything that looks like a password or key are left out.",
             "inputSchema": [
                 "type": "object",
                 "properties": [

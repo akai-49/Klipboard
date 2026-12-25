@@ -95,4 +95,25 @@ final class PasteboardMonitorTests: XCTestCase {
         vm.togglePin(fileA)
         XCTAssertEqual(vm.items.first?.fileURLString, "file:///folderA/README.md")
     }
+
+    func testSavedPasswordIsMarkedPrivate() {
+        let previous = UserDefaults.standard.object(forKey: Prefs.Key.skipConcealed)
+        UserDefaults.standard.set(false, forKey: Prefs.Key.skipConcealed)
+        defer {
+            if let previous {
+                UserDefaults.standard.set(previous, forKey: Prefs.Key.skipConcealed)
+            } else {
+                UserDefaults.standard.removeObject(forKey: Prefs.Key.skipConcealed)
+            }
+        }
+
+        let pb = scratchPasteboard()
+        pb.clearContents()
+        pb.declareTypes([.string, .init("org.nspasteboard.ConcealedType")], owner: nil)
+        pb.setString("hunter2", forType: .string)
+
+        let item = PasteboardMonitor.makeItem(from: pb)
+        XCTAssertEqual(item?.text, "hunter2")
+        XCTAssertEqual(item?.isPrivate, true)
+    }
 }

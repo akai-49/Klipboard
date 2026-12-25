@@ -10,6 +10,7 @@ final class ClipItem: Identifiable, Codable, Equatable {
     var sourceBundleID: String?
     var isPinned: Bool
     var isFavorite: Bool
+    var isPrivate: Bool?
     var customName: String?
     var note: String?
     var pageURL: String?

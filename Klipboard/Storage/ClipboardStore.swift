@@ -56,6 +56,9 @@ final class ClipboardStore {
             existing.sourceApp = item.sourceApp ?? existing.sourceApp
             existing.sourceBundleID = item.sourceBundleID ?? existing.sourceBundleID
             existing.html = item.html ?? existing.html
+            if existing.isPrivate == true || item.isPrivate == true {
+                existing.isPrivate = true
+            }
 
             if item !== existing {
                 var orphanImages: [String] = []

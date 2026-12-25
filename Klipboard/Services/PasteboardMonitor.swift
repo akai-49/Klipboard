@@ -95,7 +95,19 @@ final class PasteboardMonitor {
         from pasteboard: NSPasteboard,
         frontmostApp: NSRunningApplication? = NSWorkspace.shared.frontmostApplication
     ) -> ClipItem? {
-        if Prefs.skipConcealed, let types = pasteboard.types, !privateTypes.isDisjoint(with: types) { return nil }
+        let hasPrivateType = pasteboard.types.map { !privateTypes.isDisjoint(with: $0) } ?? false
+        if Prefs.skipConcealed, hasPrivateType { return nil }
+        let item = buildItem(from: pasteboard, frontmostApp: frontmostApp)
+        if hasPrivateType {
+            item?.isPrivate = true
+        }
+        return item
+    }
+
+    nonisolated private static func buildItem(
+        from pasteboard: NSPasteboard,
+        frontmostApp: NSRunningApplication?
+    ) -> ClipItem? {
         let bundleID = frontmostApp?.bundleIdentifier
         if let bundleID, Prefs.ignoredApps.contains(bundleID) { return nil }
         let sourceApp = frontmostApp?.localizedName

@@ -231,9 +231,9 @@ final class MCPServerTests: XCTestCase {
         let day18 = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 23, minute: 30)))
         let day19 = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 19, hour: 10)))
 
-        let n17 = try XCTUnwrap(ClipItem.webNote(text: "note-17", note: nil, pageURL: "https://a.com/1", pageTitle: "17", browser: nil, createdAt: day17))
-        let n18 = try XCTUnwrap(ClipItem.webNote(text: "note-18", note: nil, pageURL: "https://a.com/2", pageTitle: "18", browser: nil, createdAt: day18))
-        let n19 = try XCTUnwrap(ClipItem.webNote(text: "note-19", note: nil, pageURL: "https://a.com/3", pageTitle: "19", browser: nil, createdAt: day19))
+        let n17 = try XCTUnwrap(ClipItem.webNote(text: "a note from day 17", note: nil, pageURL: "https://a.com/1", pageTitle: "17", browser: nil, createdAt: day17))
+        let n18 = try XCTUnwrap(ClipItem.webNote(text: "a note from day 18", note: nil, pageURL: "https://a.com/2", pageTitle: "18", browser: nil, createdAt: day18))
+        let n19 = try XCTUnwrap(ClipItem.webNote(text: "a note from day 19", note: nil, pageURL: "https://a.com/3", pageTitle: "19", browser: nil, createdAt: day19))
         try writeHistory([n17, n18, n19])
 
         let (server, _) = makeServer()
@@ -244,9 +244,9 @@ final class MCPServerTests: XCTestCase {
         ], on: server)
         XCTAssertEqual(result["isError"] as? Bool, false)
         let text = try resultText(result)
-        XCTAssertFalse(text.contains("note-17"))
-        XCTAssertTrue(text.contains("note-18"))
-        XCTAssertFalse(text.contains("note-19"))
+        XCTAssertFalse(text.contains("a note from day 17"))
+        XCTAssertTrue(text.contains("a note from day 18"))
+        XCTAssertFalse(text.contains("a note from day 19"))
     }
 
     func testNotesAreMarkedAsUntrusted() throws {
@@ -519,5 +519,17 @@ final class MCPServerTests: XCTestCase {
         XCTAssertEqual(saved.count, 1)
         XCTAssertNil(saved.first?.note)
         XCTAssertNil(saved.first?.pageTitle)
+    }
+
+    func testHiddenItemsCannotBeFoundOrCounted() throws {
+        let hidden = ClipItem(type: .text, text: "log in with Tr0ub4dor&3 please")
+        let normal = ClipItem(type: .text, text: "ordinary clipboard note for lunch")
+        try writeHistory([hidden, normal])
+
+        let (server, _) = makeServer()
+        let hiddenReply = try callTool("search_clipboard", arguments: ["query": "Tr0ub4dor"], on: server)
+        let missingReply = try callTool("search_clipboard", arguments: ["query": "definitelynotpresentxyz"], on: server)
+
+        XCTAssertEqual(try resultText(hiddenReply), try resultText(missingReply))
     }
 }
