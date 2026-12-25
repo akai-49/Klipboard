@@ -12,6 +12,8 @@ final class ClipItem: Identifiable, Codable, Equatable {
     var isFavorite: Bool
     var customName: String?
     var note: String?
+    var pageURL: String?
+    var pageTitle: String?
 
     /// Plain-text form used for search and for text/url/color previews.
     var text: String?
@@ -108,6 +110,41 @@ final class ClipItem: Identifiable, Codable, Equatable {
         ClipboardType(rawValue: typeRaw) ?? .text
     }
 
+    var isWebNote: Bool { pageURL != nil }
+
+    static func webNote(
+        id: UUID = UUID(),
+        text: String,
+        note: String?,
+        pageURL: String,
+        pageTitle: String?,
+        browser: String?,
+        createdAt: Date = Date()
+    ) -> ClipItem? {
+        guard let url = URL(string: pageURL),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              !(url.host ?? "").isEmpty else {
+            return nil
+        }
+        let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedTitle = pageTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let rawBody = trimmedText.isEmpty ? trimmedTitle : text
+        guard !rawBody.isEmpty else { return nil }
+
+        let item = ClipItem(
+            type: .text,
+            text: String(rawBody.prefix(Prefs.maxTextLength)),
+            sourceApp: browser,
+            note: note
+        )
+        item.id = id
+        item.createdAt = createdAt
+        item.pageURL = pageURL
+        item.pageTitle = pageTitle
+        return item
+    }
+
     var fileURL: URL? {
         fileURLString.flatMap(URL.init(string:))
     }
@@ -172,7 +209,10 @@ final class ClipItem: Identifiable, Codable, Equatable {
 
     /// Checks if another item has the exact same clipboard content.
     func hasSameContent(as other: ClipItem) -> Bool {
-        guard type == other.type else { return false }
+        guard type == other.type, isWebNote == other.isWebNote else { return false }
+        if isWebNote {
+            return text == other.text && note == other.note && pageURL == other.pageURL
+        }
         switch type {
         case .text, .url, .color:
             return text != nil && text == other.text
@@ -221,6 +261,8 @@ final class ClipItem: Identifiable, Codable, Equatable {
         lhs.text == rhs.text &&
         lhs.fileURLString == rhs.fileURLString &&
         lhs.customName == rhs.customName &&
-        lhs.note == rhs.note
+        lhs.note == rhs.note &&
+        lhs.pageURL == rhs.pageURL &&
+        lhs.pageTitle == rhs.pageTitle
     }
 }

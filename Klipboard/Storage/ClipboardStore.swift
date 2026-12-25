@@ -110,9 +110,11 @@ final class ClipboardStore {
         save()
     }
 
-    /// Removes everything, or everything except pinned and favorite items.
+    /// Removes everything, or everything except pinned and favorite items. Web notes are always kept.
     func clear(keepPinnedAndFavorites: Bool) {
-        let removed = keepPinnedAndFavorites ? items.filter(\.isTrimmable) : items
+        let removed = keepPinnedAndFavorites
+            ? items.filter(\.isTrimmable)
+            : items.filter { !$0.isWebNote }
         remove(removed)
     }
 
@@ -302,5 +304,5 @@ final class ClipboardStore {
 }
 
 private extension ClipItem {
-    var isTrimmable: Bool { !isPinned && !isFavorite }
+    var isTrimmable: Bool { !isPinned && !isFavorite && !isWebNote }
 }
