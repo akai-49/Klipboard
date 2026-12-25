@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Klipboard",
+  "version": "0.7.0",
+  "description": "Save quotes and notes from web pages to Klipboard.",
+  "minimum_chrome_version": "121",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt5CUurw2VQ/4Vy+rPplzxDx7wPAnLtgvvM3TgFxcviv+MjouMzbZ8t0X0wBp8mPoEyHavZbc2FQUZQ8btWa3qy3AiDJBevbaV+FtZoHjwVKsl6cU+fKiQj1qNtizkR4AKKs7ioYK8iCnizUyIMqdZ7IdhmZhcGo7Ro4JbFw9DfOMFdpqwl0V3WHz1l2lIaA9GRrYmieloYKIWopX6JsbWYc06+ubH/70hhHdpmr7cDsTrb1jPGy7JNjWSsIC2abhAiy48yPJamuexd/LfqD2biQ6n+WrEKlwwcgr/1oMJ8UVix6sCe9GvxlFv+DBTOIpVJrsoWRfjFyCNl/yBfzrfwIDAQAB",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "nativeMessaging",
+    "scripting",
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    },
+    "default_title": "Save to Klipboard"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"],
+    "type": "module"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+K"
+      },
+      "description": "Save selection or note to Klipboard"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "klipboard@klipboard-beryl.vercel.app",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["websiteContent", "browsingActivity"]
+      }
+    }
+  }
+}

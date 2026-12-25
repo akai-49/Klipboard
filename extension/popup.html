@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Klipboard</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <span class="title">Klipboard</span>
+        <span id="page-host" class="host"></span>
+      </header>
+
+      <p id="status" class="status" role="status" hidden></p>
+
+      <form id="note-form" class="form" hidden>
+        <blockquote id="selection" class="selection" hidden></blockquote>
+
+        <label class="sr-only" for="note-input">Note</label>
+        <textarea
+          id="note-input"
+          class="note-input"
+          rows="3"
+          placeholder="Add a note..."
+        ></textarea>
+
+        <div class="actions">
+          <span class="hint">⌘↩ to save</span>
+          <button id="save-btn" type="submit" class="save-btn">Save</button>
+        </div>
+      </form>
+
+      <section id="earlier-section" class="earlier" hidden>
+        <h2 class="earlier-heading">Earlier on this page</h2>
+        <ul id="earlier-list" class="earlier-list"></ul>
+      </section>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
