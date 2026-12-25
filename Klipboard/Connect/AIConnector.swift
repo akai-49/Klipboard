@@ -517,9 +517,19 @@ struct AIConnector {
 
     // MARK: - File I/O
 
+    /// Settings can hold passwords, so the copy gets the same permissions before it has any content.
     private func writeBackup(_ data: Data, beside fileURL: URL) throws {
-        let backupURL = URL(fileURLWithPath: fileURL.path + ".klipboard-backup")
-        try data.write(to: backupURL, options: .atomic)
+        let fm = FileManager.default
+        let backupPath = fileURL.path + ".klipboard-backup"
+        let source = fileURL.resolvingSymlinksInPath().path
+        let permissions = try fm.attributesOfItem(atPath: source)[.posixPermissions] ?? 0o600
+        try? fm.removeItem(atPath: backupPath)
+        guard fm.createFile(atPath: backupPath, contents: nil, attributes: [.posixPermissions: permissions]) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        let handle = try FileHandle(forWritingTo: URL(fileURLWithPath: backupPath))
+        defer { try? handle.close() }
+        try handle.write(contentsOf: data)
     }
 
     private func writeAtomically(_ data: Data, to targetURL: URL) throws {

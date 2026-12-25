@@ -82,6 +82,19 @@ final class AIConnectorTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: backupURL), Data(raw.utf8))
     }
 
+    func testBackupStaysPrivate() throws {
+        let fileURL = try makeClaudeDesktopConfig("{\"token\":\"secret\"}")
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
+
+        // Twice: the second backup replaces the first.
+        for _ in 0..<2 {
+            try makeConnector().connect(.claudeDesktop)
+            for path in [fileURL.path, fileURL.path + ".klipboard-backup"] {
+                XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: path)[.posixPermissions] as? Int, 0o600)
+            }
+        }
+    }
+
     func testKeepsLinkedSettingsFile() throws {
         let dir = tempHome.appendingPathComponent(".cursor", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
