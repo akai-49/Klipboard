@@ -20,7 +20,7 @@ struct AISettings: View {
             }
             .disabled(problem != nil)
             Section("Privacy") {
-                note("Everything here runs on this Mac. Your clipboard is never sent anywhere. Translation may ask to download a language from Apple first.")
+                note("Apple Intelligence features run on this Mac. Nothing is sent to other AI apps unless you turn that on in Connect. Translation may ask to download a language from Apple first.")
             }
         }
         .formStyle(.grouped)

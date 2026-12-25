@@ -20,6 +20,8 @@ struct SettingsView: View {
                 .tabItem { Label("Shortcuts", systemImage: "keyboard") }
             AISettings()
                 .tabItem { Label("AI", systemImage: "sparkles") }
+            ConnectSettings()
+                .tabItem { Label("Connect", systemImage: "link") }
             PrivacySettings()
                 .tabItem { Label("Privacy", systemImage: "hand.raised") }
             SnippetSettings(store: snippets)

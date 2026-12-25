@@ -18,6 +18,7 @@ enum KlipboardApp {
         Prefs.registerDefaults()
         if ImageTextReader.runAsHelper() { return }
         if BrowserHost.runAsHelper() { return }
+        if MCPServer.runAsHelper() { return }
 
         if isRunningTests {
             let app = NSApplication.shared

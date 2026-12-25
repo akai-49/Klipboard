@@ -132,11 +132,18 @@ final class ClipItem: Identifiable, Codable, Equatable {
         let rawBody = trimmedText.isEmpty ? trimmedTitle : text
         guard !rawBody.isEmpty else { return nil }
 
+        let cleanNote: String?
+        if let note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            cleanNote = String(note.prefix(Prefs.maxTextLength))
+        } else {
+            cleanNote = nil
+        }
+
         let item = ClipItem(
             type: .text,
             text: String(rawBody.prefix(Prefs.maxTextLength)),
             sourceApp: browser,
-            note: note
+            note: cleanNote
         )
         item.id = id
         item.createdAt = createdAt

@@ -37,6 +37,18 @@ final class WebNoteTests: XCTestCase {
         XCTAssertEqual(ClipItem.webNote(text: " ", note: "read later", pageURL: "https://a.com", pageTitle: "A", browser: nil)?.text, "A")
     }
 
+    func testLongCommentIsCut() {
+        let longComment = String(repeating: "a", count: Prefs.maxTextLength + 500)
+        let trimmed = ClipItem.webNote(text: "quote", note: longComment, pageURL: "https://a.com", pageTitle: "A", browser: nil)
+        XCTAssertEqual(trimmed?.note?.count, Prefs.maxTextLength)
+
+        let empty = ClipItem.webNote(text: "quote", note: "", pageURL: "https://a.com", pageTitle: "A", browser: nil)
+        XCTAssertNil(empty?.note)
+
+        let blank = ClipItem.webNote(text: "quote", note: "   \n\t ", pageURL: "https://a.com", pageTitle: "A", browser: nil)
+        XCTAssertNil(blank?.note)
+    }
+
     func testSameQuoteWithAnotherCommentIsKept() {
         store.insert(note("quote", comment: "one"))
         store.insert(note("quote", comment: "two"))

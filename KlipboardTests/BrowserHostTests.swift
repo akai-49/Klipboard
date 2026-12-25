@@ -133,6 +133,35 @@ final class BrowserHostTests: XCTestCase {
         }
     }
 
+    func testListReplyStaysSmall() throws {
+        let longComment = String(repeating: "c", count: 100_000)
+        let items = try (0..<30).map { index in
+            try XCTUnwrap(ClipItem.webNote(
+                text: "Quote \(index)",
+                note: longComment,
+                pageURL: "https://a.com/p",
+                pageTitle: "Page",
+                browser: "Firefox",
+                createdAt: Date(timeIntervalSince1970: TimeInterval(index))
+            ))
+        }
+        try writeHistory(items)
+
+        let (host, _) = makeHost()
+        let requestData = try JSONSerialization.data(withJSONObject: ["type": "list", "url": "https://a.com/p"])
+        let replyData = host.reply(to: requestData)
+        XCTAssertLessThan(replyData.count, 1_048_576)
+
+        let reply = try XCTUnwrap(JSONSerialization.jsonObject(with: replyData) as? [String: Any])
+        XCTAssertEqual(reply["ok"] as? Bool, true)
+        let notes = try XCTUnwrap(reply["notes"] as? [[String: Any]])
+        XCTAssertEqual(notes.count, 20)
+        for note in notes {
+            let comment = try XCTUnwrap(note["note"] as? String)
+            XCTAssertLessThanOrEqual(comment.count, 500)
+        }
+    }
+
     func testDamagedHistoryIsLeftAlone() throws {
         let historyURL = folder.appendingPathComponent("history.json")
         let damagedBytes = Data("{not valid json".utf8)

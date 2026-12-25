@@ -90,32 +90,20 @@ final class BrowserHost {
     }
 
     private func handleList(_ request: Request) -> Data {
-        guard let targetURL = Self.normalizedWebURL(request.url) else {
+        guard let url = request.url,
+              let matchingNotes = reader.notes(onPage: url) else {
             return encode(ErrorReply(error: "Only http and https pages are supported."))
         }
-        let notes = reader.items()
-            .filter { $0.isWebNote && Self.normalizedWebURL($0.pageURL) == targetURL }
+        let notes = matchingNotes
             .prefix(Self.maxListNotes)
             .map { item in
                 NoteSummary(
                     text: String((item.text ?? "").prefix(Self.maxNoteTextLength)),
-                    note: item.note,
+                    note: item.note.map { String($0.prefix(Self.maxNoteTextLength)) },
                     date: item.createdAt
                 )
             }
         return encode(ListReply(notes: notes))
-    }
-
-    private static func normalizedWebURL(_ raw: String?) -> String? {
-        guard let raw,
-              var components = URLComponents(string: raw),
-              let scheme = components.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
-              !(components.host ?? "").isEmpty else {
-            return nil
-        }
-        components.fragment = nil
-        return components.string
     }
 
     private static func isMainAppRunning() -> Bool {

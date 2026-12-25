@@ -18,4 +18,21 @@ struct HistoryReader {
         }
         return decoded.sorted { $0.createdAt > $1.createdAt }
     }
+
+    static func normalizedWebURL(_ raw: String?) -> String? {
+        guard let raw,
+              var components = URLComponents(string: raw),
+              let scheme = components.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              !(components.host ?? "").isEmpty else {
+            return nil
+        }
+        components.fragment = nil
+        return components.string
+    }
+
+    func notes(onPage url: String) -> [ClipItem]? {
+        guard let targetURL = Self.normalizedWebURL(url) else { return nil }
+        return items().filter { $0.isWebNote && Self.normalizedWebURL($0.pageURL) == targetURL }
+    }
 }
