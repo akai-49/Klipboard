@@ -70,10 +70,6 @@ struct ConnectSettings: View {
                 if let url = URL(string: "https://klipboard-beryl.vercel.app/#browser") {
                     Link("Get the extension", destination: url)
                 }
-                Spacer()
-                Button("Copy Safari Bookmark") {
-                    PasteboardWriter.writeString(NoteLink.bookmark)
-                }
             }
         }
     }

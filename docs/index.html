@@ -67,7 +67,9 @@
         "Paste stack",
         "Snippets",
         "Pins and favorites",
-        "Skips passwords from password managers"
+        "Skips passwords from password managers",
+        "Save notes from web pages",
+        "Let AI apps search your notes with a local MCP server"
       ]
     },
     {
@@ -115,7 +117,7 @@
           "name": "Is Klipboard private?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Your clipboard history is stored on your Mac and is never sent anywhere, and the AI runs on your Mac too. Klipboard goes online only to check for updates, and macOS may download a language for Translate."
+            "text": "Yes. Your clipboard stays on your Mac unless you connect an AI app and let it read. That is off until you turn it on, and clipboard history has its own switch. The built-in AI runs on your Mac. Klipboard goes online only to check for updates, and macOS may download a language for Translate."
           }
         },
         {
@@ -123,7 +125,23 @@
           "name": "Does Klipboard save passwords?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It skips passwords copied from 1Password, Bitwarden, Apple Keychain and other apps that mark them as private. You can also choose apps to ignore, or pause Klipboard."
+            "text": "It skips passwords copied from 1Password, Bitwarden, Apple Keychain and other apps that mark them as private. You can also choose apps to ignore, or pause Klipboard. If you connect an AI app, Klipboard also hides single words and anything that looks like a password or key from it. No filter catches every password, so keep AI access to your history off if you copy sensitive text."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Claude or ChatGPT read my notes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, if you allow it. Turn on AI access in Settings, under Connect, then connect the Claude app, Claude Code, Codex or Antigravity and ask about your Klipboard notes. In the ChatGPT app this works in Codex, not in normal chats. The Claude, ChatGPT and Gemini websites can't connect, because your notes stay on your Mac."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I save notes from a web page?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Add the Klipboard extension to Chrome or Brave and turn on browser notes in Settings, under Connect. Then select text on a page, press ⌥⇧K, type a note and click Save. The note is kept in Klipboard with the page title and link."
           }
         },
         {
@@ -461,7 +479,7 @@
             <li><strong>Open from anywhere</strong>: Press <kbd>⌥V</kbd> (or your custom shortcut). Klipboard pastes the chosen item straight into whatever app you were using.</li>
             <li><strong>Search as you type</strong>: Filter through text contents, file names, custom labels, notes, and the application you copied from.</li>
             <li><strong>Search text in images</strong>: Find a screenshot by the words in it, or right-click to copy the text out. It is read on your Mac and can be turned off in Settings.</li>
-            <li><strong>Type filters</strong>: Switch between All, Text, Links, Images, Files, Colors, and Snippets using the filter chips or with <kbd>⌘←</kbd> and <kbd>⌘→</kbd>.</li>
+            <li><strong>Type filters</strong>: Switch between All, Text, Links, Images, Files, Colors, Notes, and Snippets using the filter chips or with <kbd>⌘←</kbd> and <kbd>⌘→</kbd>.</li>
             <li><strong>Quick paste</strong>: Press <kbd>⌘1</kbd>-<kbd>⌘9</kbd> to paste one of the first nine items directly without navigating.</li>
             <li><strong>Paste plain text</strong>: Hold Shift when pasting (<kbd>⇧↩</kbd> or <kbd>⇧</kbd>-click) to strip styling, or turn on plain text pasting by default in Settings.</li>
             <li><strong>Copy without pasting</strong>: Press <kbd>⌘C</kbd> to put an item on the clipboard and paste it yourself later.</li>
@@ -494,6 +512,16 @@
           </ul>
         </details>
         <details>
+          <summary>Notes from the web, for you and your AI</summary>
+          <ul>
+            <li><strong>Browser notes</strong>: Select text on a page, press <kbd>⌥⇧K</kbd> and add a note. Klipboard keeps it with the page title and link. <a href="#browser">Add the extension</a>.</li>
+            <li><strong>Notes tab</strong>: All your web notes in one place. Clear History and auto-delete never remove them.</li>
+            <li><strong>Connect your AI</strong>: Let the Claude app, Claude Code, Codex or Antigravity search your notes through a local MCP server. It is off until you turn it on.</li>
+            <li><strong>Your switches</strong>: Notes, clipboard history and adding notes each have their own switch. What an AI app reads goes to the company behind it.</li>
+            <li><strong>Passwords stay out</strong>: Klipboard hides single words and anything that looks like a password, code or key from AI apps. It can't recognize every password.</li>
+          </ul>
+        </details>
+        <details>
           <summary>Privacy and control</summary>
           <ul>
             <li><strong>Password manager skipping</strong>: Automatically ignores passwords copied from 1Password, Bitwarden, Apple Keychain, and apps using standard nspasteboard.org markers.</li>
@@ -503,7 +531,7 @@
             <li><strong>Undo a delete</strong>: Press <kbd>⌘Z</kbd> to bring back the last item you deleted, until you close the panel.</li>
             <li><strong>Clear history</strong>: Clear your history from the menu bar anytime, with an option to keep your pinned and favorite items intact.</li>
             <li><strong>Backup and restore</strong>: Export history, snippets, and cached files into a single <kbd>.klipboard</kbd> archive, or import one from Settings.</li>
-            <li><strong>Stays on your Mac</strong>: Your clipboard is kept in <code>~/Library/Application Support/Klipboard/</code> and never sent anywhere. No accounts or telemetry. Klipboard goes online only to check for updates, and macOS may download a language for Translate.</li>
+            <li><strong>Stays on your Mac</strong>: Your clipboard is kept in <code>~/Library/Application Support/Klipboard/</code> unless you connect an AI app and let it read. No accounts or telemetry. Klipboard goes online only to check for updates, and macOS may download a language for Translate.</li>
           </ul>
         </details>
       </div>
@@ -533,8 +561,10 @@
         <div><h3>Does a Mac have a clipboard history?</h3><p>Only a short one. Since macOS 26, Spotlight can show things you copied recently, and it keeps them for up to 7 days. Older versions of macOS remember only the last thing you copied. A clipboard manager like Klipboard keeps a longer history, and works on macOS 14 or later.</p></div>
         <div><h3>How do I see my clipboard history on a Mac?</h3><p>Install Klipboard and copy things as usual. Then press ⌥V (Option and V) in any app to see everything you copied since you installed it. Type to search, and press Return to paste.</p></div>
         <div><h3>Is Klipboard free?</h3><p>Yes. Klipboard is free and open source under the MIT license. There is no account, subscription or paid version.</p></div>
-        <div><h3>Is Klipboard private?</h3><p>Yes. Your clipboard history is stored on your Mac and is never sent anywhere, and the AI runs on your Mac too. Klipboard goes online only to check for updates, and macOS may download a language for Translate.</p></div>
-        <div><h3>Does Klipboard save passwords?</h3><p>It skips passwords copied from 1Password, Bitwarden, Apple Keychain and other apps that mark them as private. You can also choose apps to ignore, or pause Klipboard.</p></div>
+        <div><h3>Is Klipboard private?</h3><p>Yes. Your clipboard stays on your Mac unless you connect an AI app and let it read. That is off until you turn it on, and clipboard history has its own switch. The built-in AI runs on your Mac. Klipboard goes online only to check for updates, and macOS may download a language for Translate.</p></div>
+        <div><h3>Does Klipboard save passwords?</h3><p>It skips passwords copied from 1Password, Bitwarden, Apple Keychain and other apps that mark them as private. You can also choose apps to ignore, or pause Klipboard. If you connect an AI app, Klipboard also hides single words and anything that looks like a password or key from it. No filter catches every password, so keep AI access to your history off if you copy sensitive text.</p></div>
+        <div><h3>Can Claude or ChatGPT read my notes?</h3><p>Yes, if you allow it. Turn on AI access in Settings, under Connect, then connect the Claude app, Claude Code, Codex or Antigravity and ask about your Klipboard notes. In the ChatGPT app this works in Codex, not in normal chats. The Claude, ChatGPT and Gemini websites can't connect, because your notes stay on your Mac.</p></div>
+        <div><h3>How do I save notes from a web page?</h3><p>Add the Klipboard extension to Chrome or Brave and turn on browser notes in Settings, under Connect. Then select text on a page, press ⌥⇧K, type a note and click Save. The note is kept in Klipboard with the page title and link.</p></div>
         <div><h3>Can I search for text inside screenshots?</h3><p>Yes. Klipboard reads the text in images and screenshots on your Mac, so you can find one by a word in it. You can also right-click an image to copy its text.</p></div>
         <div><h3>How long does Klipboard keep what I copy?</h3><p>It keeps the last 100 items until you change that. In Settings you can pick another number, make it unlimited, or delete old items automatically after some days. Pinned and favorite items always stay.</p></div>
         <div><h3>Which Macs does it work on?</h3><p>Any Mac with macOS 14 Sonoma or later, with Apple silicon or Intel. Translate needs macOS 15. The AI actions and automatic titles need macOS 26, Apple silicon and Apple Intelligence.</p></div>
@@ -551,7 +581,7 @@
         </div>
         <div class="facts">
           <p><strong>Cost:</strong> free and open source. No account.</p>
-          <p><strong>Where your history is kept:</strong> on your Mac only. It goes online just for updates and translation languages.</p>
+          <p><strong>Where your history is kept:</strong> on your Mac. It goes online just for updates and translation languages, and only AI apps you connect can read from it.</p>
           <p><strong>Needs:</strong> macOS 14 or later. AI actions need macOS 26, Apple silicon and Apple Intelligence. Translate needs macOS 15.</p>
           <p><strong>Updates:</strong> they install by themselves.</p>
         </div>
@@ -569,6 +599,27 @@
         <p>A welcome window helps you turn it on. You can open it again from the menu bar, under <strong>Permissions</strong>. If the permission gets stuck, reset it in Terminal and turn it on again:</p>
         <div class="command"><code>tccutil reset All com.abhishek.Klipboard</code><button type="button" data-copy="tccutil reset All com.abhishek.Klipboard">Copy</button></div>
         <p>If macOS asks for access to your Desktop folder, allow it so your screenshots can be added to your history.</p>
+      </details>
+      <details id="browser">
+        <summary>Add the browser extension (Chrome and Brave)</summary>
+        <ol>
+          <li>In Klipboard, open <strong>Settings &gt; Connect</strong> and turn on <strong>Save notes from browsers</strong>.</li>
+          <li><a href="klipboard-extension.zip?v=0.7.0" download>Download the extension</a> and open the zip. Move the <strong>Klipboard Extension</strong> folder somewhere you will keep it, such as Documents.</li>
+          <li>Open <code>chrome://extensions</code> in Chrome or <code>brave://extensions</code> in Brave, and turn on <strong>Developer mode</strong>.</li>
+          <li>Click <strong>Load unpacked</strong> and choose the <strong>Klipboard Extension</strong> folder. Choose the folder itself, not a file inside it.</li>
+          <li>Select text on any page, press <kbd>⌥⇧K</kbd>, type a note and click <strong>Save</strong>.</li>
+        </ol>
+        <p>Firefox and Safari aren’t supported yet.</p>
+      </details>
+      <details id="connect">
+        <summary>Connect your AI app</summary>
+        <ol>
+          <li>In Klipboard, open <strong>Settings &gt; Connect</strong> and turn on <strong>Let AI apps read my notes</strong>.</li>
+          <li>Next to your AI app, click <strong>Connect</strong>, or <strong>Copy Steps</strong> and paste the command into Terminal.</li>
+          <li>Quit the AI app with <kbd>⌘Q</kbd> and open it again. Closing its window is not enough.</li>
+          <li>Ask it, for example: <em>What did I save in Klipboard about pricing?</em> Say “Klipboard” so it knows where to look.</li>
+        </ol>
+        <p>Tested with the Claude app, Claude Code, Codex and Antigravity. In the ChatGPT app, choose <strong>Codex</strong> first; normal chats can’t use it.</p>
       </details>
       <details>
         <summary>Install from Terminal</summary>
@@ -589,6 +640,8 @@
             <li>AI actions and automatic titles: macOS 26 or later on Apple silicon, with Apple Intelligence turned on</li>
             <li>Translate: macOS 15 or later</li>
             <li>No accounts or telemetry; goes online only for updates and translation languages</li>
+            <li>Browser notes: Chrome or Brave</li>
+            <li>AI access: the Claude app, Claude Code, Codex or Antigravity</li>
           </ul>
       </details>
       </div>
@@ -618,6 +671,14 @@
         });
       });
     });
+
+    // Links to a closed section open it first.
+    function openTarget() {
+      var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+      if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView(); }
+    }
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
 
     // Without a script, these links simply open the picture or the video.
     document.querySelectorAll('[data-popup]').forEach(function(link) {

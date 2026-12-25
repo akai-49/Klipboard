@@ -1,6 +1,8 @@
 import Foundation
 
 /// Parses `klipboard://note` links and provides the Safari bookmarklet.
+/// Not offered yet: untested in Safari. To turn it on, add the bookmark button to Settings → Connect
+/// and the `klipboard` URL scheme to project.yml and build-release.sh.
 enum NoteLink {
     static let bookmark =
         "javascript:(()=>{location.href='klipboard://note?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title)+'&text='+encodeURIComponent(String(getSelection()).slice(0,20000))})()"

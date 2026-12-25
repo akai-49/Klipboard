@@ -20,7 +20,7 @@
 - **Open from anywhere** with **`⌥V`** (or any shortcut you record in Settings). Klipboard pastes the chosen item straight into the app you were using.
 - **Search** text, file names, custom names, notes and source apps as you type.
 - **Search text inside images**: find a screenshot by the words in it, or right-click → *Copy Text from Image*. Text is read on your Mac; turn it off in Settings and the saved text is removed.
-- **Filter by type** with chips under the search box: All · Text · Links · Images · Files · Colors · Snippets (`⌘←` / `⌘→` to switch).
+- **Filter by type** with chips under the search box: All · Text · Links · Images · Files · Colors · Notes · Snippets (`⌘←` / `⌘→` to switch).
 - **Quick paste** the first nine items with **`⌘1`-`⌘9`** (modifier can be changed).
 - **Paste as plain text** with **`⇧↩`** or **`⇧`-click** to drop fonts and colors, or turn on *Always paste as plain text*.
 - **Copy without pasting** with **`⌘C`**, or right-click → *Copy*.
@@ -28,13 +28,32 @@
 - **Resizable panel**: Drag any edge to resize the panel. Klipboard remembers your preferred size across launches.
 
 ### AI on your Mac
-Your clipboard is not sent anywhere. AI can make mistakes, so you always see the result before you paste it, and the original is never changed.
+This AI runs on your Mac and sends your clipboard nowhere. AI can make mistakes, so you always see the result before you paste it, and the original is never changed.
 - **AI actions**: right-click text, or an image with text in it → *AI* → *Fix Grammar*, *Make Professional*, *Shorten*, *Summarize*, or *Custom…* for your own request. Press **`↩`** to paste the result, **`⌘C`** to copy it or **`Esc`** to go back.
 - **Translate**: right-click → *Translate*. macOS may ask to download a language the first time.
 - **Automatic titles**: long text and images get a short title. On by default for your newest 200 items; paused in Low Power Mode.
 - **Search by meaning**: when nothing matches exactly, Klipboard shows related items. Try "that invoice from last week". Time phrases work in English.
 
 AI actions and automatic titles need macOS 26 or later on Apple silicon, with Apple Intelligence turned on. Translate needs macOS 15 or later. Search by meaning works on every Mac, but finds more with automatic titles on.
+
+### Notes from the web
+Save text from web pages with your own note, the page title and the link. Works in **Chrome** and **Brave**.
+1. Open **Settings → Connect** and turn on **Save notes from browsers**.
+2. Download the [extension](https://klipboard-beryl.vercel.app/klipboard-extension.zip), open the zip and keep the **Klipboard Extension** folder somewhere safe.
+3. Open `chrome://extensions` or `brave://extensions`, turn on **Developer mode**, click **Load unpacked** and choose that folder (the folder, not a file inside it).
+4. Select text on a page and press **`⌥⇧K`**, or right-click → *Save to Klipboard*.
+
+Web notes have their own **Notes** tab. History limits, auto-delete and Clear History never remove them.
+
+### Connect your AI
+Let AI apps on your Mac search your notes through a local [MCP](https://modelcontextprotocol.io) server. Nothing is hosted online.
+1. In **Settings → Connect**, turn on **Let AI apps read my notes** and connect your app.
+2. Quit the AI app with **`⌘Q`**, open it again and ask: *What did I save in Klipboard about pricing?*
+
+Tested with the **Claude app**, **Claude Code**, **Codex** (also inside the ChatGPT app, but not in normal ChatGPT chats) and **Antigravity**.
+- **Off by default.** Reading notes, reading clipboard history and adding notes each have their own switch. What an AI app reads goes to the company behind it.
+- **Passwords:** Klipboard hides single words and anything that looks like a password, code or key from AI apps. No filter catches every password, so keep clipboard history off if you copy sensitive text.
+- AI apps can't change or delete anything.
 
 ### What it remembers
 - Plain text, rich text (including formatting copied from web pages), links, images, colors, and **files & folders**. Copying several files keeps them together as one item.
@@ -57,7 +76,7 @@ Turn on **Paste Stack** from the menu bar, copy several things, then press **`�
 - **Undo a delete** with **`⌘Z`** until you close the panel.
 - **Clear History** from the menu bar, optionally keeping pinned and favorite items.
 - **Damaged history is kept**: if the saved history can't be read, it is set aside with its images and files instead of being overwritten.
-- **Your clipboard stays on your Mac**, in `~/Library/Application Support/Klipboard/`. No accounts or telemetry. Klipboard goes online only to check for updates, and macOS may download a language for Translate.
+- **Your clipboard stays on your Mac unless you connect an AI app and let it read.** It is kept in `~/Library/Application Support/Klipboard/`. No accounts or telemetry. Klipboard goes online only to check for updates, and macOS may download a language for Translate.
 
 ### Always there, barely noticeable
 Starts at login, stays out of the Dock, updates automatically in the background, and keeps your history across restarts. Uses about 40 MB of memory and close to 0% CPU while idle.
@@ -71,6 +90,7 @@ Every limit and shortcut is in **Settings** (menu-bar icon → **Settings** or `
 | **Shortcuts** | Open Klipboard, Paste Next from Stack, Start/Stop Paste Stack, Pause/Resume Klipboard. Record any key combination |
 | **Privacy** | Password-manager skipping, ignored apps, longest text, largest image, largest item, how often the clipboard is checked |
 | **AI** | AI actions, automatic titles |
+| **Connect** | Browser notes, what AI apps may read, connecting AI apps |
 | **Snippets** | Add, edit and delete snippets |
 
 ## Installation

@@ -18,8 +18,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.abhishek.Klipboard
-        MARKETING_VERSION: "0.6.0"
-        CURRENT_PROJECT_VERSION: "8"
+        MARKETING_VERSION: "0.7.0"
+        CURRENT_PROJECT_VERSION: "9"
         SWIFT_VERSION: "5.0"
         ENABLE_HARDENED_RUNTIME: true
         CODE_SIGN_STYLE: Automatic
@@ -34,10 +34,6 @@ targets:
         NSHumanReadableCopyright: ""
         SUFeedURL: https://github.com/akai-49/Klipboard/releases/latest/download/appcast.xml
         SUPublicEDKey: J33A69WX1gOngjrcoES+PpHGRkbg/DSzWQrpbXrkUqw=
-        CFBundleURLTypes:
-          - CFBundleURLName: com.abhishek.Klipboard
-            CFBundleURLSchemes:
-              - klipboard
     entitlements:
       path: Klipboard/Resources/Klipboard.entitlements
       properties:

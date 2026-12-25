@@ -20,11 +20,19 @@ Yes. Klipboard is free and open source under the MIT license. There is no accoun
 
 ### Is Klipboard private?
 
-Yes. Your clipboard history is stored on your Mac and is never sent anywhere, and the AI runs on your Mac too. Klipboard goes online only to check for updates, and macOS may download a language for Translate.
+Yes. Your clipboard stays on your Mac unless you connect an AI app and let it read. That is off until you turn it on, and clipboard history has its own switch. The built-in AI runs on your Mac. Klipboard goes online only to check for updates, and macOS may download a language for Translate.
 
 ### Does Klipboard save passwords?
 
-It skips passwords copied from 1Password, Bitwarden, Apple Keychain and other apps that mark them as private. You can also choose apps to ignore, or pause Klipboard.
+It skips passwords copied from 1Password, Bitwarden, Apple Keychain and other apps that mark them as private. You can also choose apps to ignore, or pause Klipboard. If you connect an AI app, Klipboard also hides single words and anything that looks like a password or key from it. No filter catches every password, so keep AI access to your history off if you copy sensitive text.
+
+### Can Claude or ChatGPT read my notes?
+
+Yes, if you allow it. Turn on AI access in Settings, under Connect, then connect the Claude app, Claude Code, Codex or Antigravity and ask about your Klipboard notes. In the ChatGPT app this works in Codex, not in normal chats. The Claude, ChatGPT and Gemini websites can't connect, because your notes stay on your Mac.
+
+### How do I save notes from a web page?
+
+Add the Klipboard extension to Chrome or Brave and turn on browser notes in Settings, under Connect. Then select text on a page, press ⌥⇧K, type a note and click Save. The note is kept in Klipboard with the page title and link.
 
 ### Can I search for text inside screenshots?
 
