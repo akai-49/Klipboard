@@ -203,7 +203,7 @@ final class ClipItem: Identifiable, Codable, Equatable {
 
     /// Everything about the item that search by meaning looks at.
     var searchableText: String {
-        ([customName, autoTitle, searchWords?.joined(separator: " "), note, sourceApp, previewText, imageText] as [String?])
+        ([customName, autoTitle, searchWords?.joined(separator: " "), note, pageTitle, pageURL, sourceApp, previewText, imageText] as [String?])
             .compactMap { $0 }.joined(separator: "\n")
     }
 

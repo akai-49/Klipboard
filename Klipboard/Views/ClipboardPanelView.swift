@@ -158,7 +158,7 @@ struct ClipboardPanelView: View {
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            Image(systemName: viewModel.filter == .snippets ? "text.quote" : "clipboard")
+            Image(systemName: emptyIcon)
                 .font(.system(size: 32))
                 .foregroundStyle(.secondary)
             Text(emptyMessage)
@@ -169,11 +169,20 @@ struct ClipboardPanelView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    private var emptyIcon: String {
+        switch viewModel.filter {
+        case .notes: return "note.text"
+        case .snippets: return "text.quote"
+        default: return "clipboard"
+        }
+    }
+
     private var emptyMessage: String {
         if viewModel.isFindingRelated { return "Looking for related items…" }
         if !viewModel.searchText.isEmpty { return "No matches" }
         switch viewModel.filter {
         case .all: return Prefs.isPaused ? "Klipboard is paused" : "No clipboard history yet"
+        case .notes: return "No notes yet.\nTurn on browser notes in Settings → Connect."
         case .snippets: return "No snippets yet.\nAdd them in Settings → Snippets, or right-click an item → Save as Snippet."
         default: return "No \(viewModel.filter.title.lowercased()) yet"
         }
@@ -338,6 +347,7 @@ struct FilterBar: View {
                     Text(filter.title)
                         .font(.system(size: 11, weight: .medium))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(0.07)))

@@ -3,7 +3,7 @@ import Combine
 
 /// Type filter chips shown under the search field.
 enum ClipFilter: String, CaseIterable, Identifiable {
-    case all, text, links, images, files, colors, snippets
+    case all, text, links, images, files, colors, notes, snippets
 
     var id: String { rawValue }
 
@@ -17,6 +17,7 @@ enum ClipFilter: String, CaseIterable, Identifiable {
         case .images: return item.type == .image
         case .files: return item.type == .file
         case .colors: return item.type == .color
+        case .notes: return item.isWebNote
         case .snippets: return false
         }
     }
@@ -148,6 +149,8 @@ final class ClipboardViewModel: ObservableObject {
                 $0.previewText.lowercased().contains(query) ||
                 ($0.customName?.lowercased().contains(query) ?? false) ||
                 ($0.note?.lowercased().contains(query) ?? false) ||
+                ($0.pageTitle?.lowercased().contains(query) ?? false) ||
+                ($0.pageURL?.lowercased().contains(query) ?? false) ||
                 ($0.imageText?.lowercased().contains(query) ?? false) ||
                 ($0.shownAutoTitle?.lowercased().contains(query) ?? false) ||
                 ($0.sourceApp?.lowercased().contains(query) ?? false)
@@ -258,6 +261,12 @@ final class ClipboardViewModel: ObservableObject {
         store.insert(item)
         items = store.fetchAll()
         if item.type == .image { applyImageTextSetting() } else { applyAutoTitleSetting() }
+    }
+
+    func addWebNote(_ item: ClipItem) {
+        store.insert(item)
+        items = store.fetchAll()
+        applyAutoTitleSetting()
     }
 
     /// Deletes the entry; `undoDelete()` brings it back until the next delete or `finishDelete()`.

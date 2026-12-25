@@ -36,6 +36,9 @@ struct PreviewPane: View {
                             .textSelection(.enabled)
                     }
                 }
+                if item.isWebNote {
+                    webPageBar(for: item)
+                }
                 Divider()
                 details(for: item)
             case .snippet(let snippet):
@@ -104,6 +107,29 @@ struct PreviewPane: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxHeight: .infinity)
+    }
+
+    @ViewBuilder
+    private func webPageBar(for item: ClipItem) -> some View {
+        let title = item.pageTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let url = item.pageURL.flatMap(URL.init(string:))
+        if !title.isEmpty || url != nil {
+            Divider()
+            HStack(spacing: 8) {
+                if !title.isEmpty {
+                    Text(title)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .textSelection(.enabled)
+                }
+                Spacer(minLength: 0)
+                if let url {
+                    Button("Open Page") { NSWorkspace.shared.open(url) }
+                        .controlSize(.small)
+                }
+            }
+        }
     }
 
     private func details(for item: ClipItem) -> some View {

@@ -22,8 +22,9 @@ struct ClipboardRowView: View {
                     .lineLimit(1)
                     .font(.system(size: 13))
                 HStack(spacing: 4) {
-                    if let app = item.sourceApp {
-                        Text(app)
+                    if let sourceLabel {
+                        Text(sourceLabel)
+                            .lineLimit(1)
                     }
                     Text(Self.relativeFormatter.localizedString(for: item.createdAt, relativeTo: Date()))
                 }
@@ -71,8 +72,16 @@ struct ClipboardRowView: View {
         }
     }
 
+    private var sourceLabel: String? {
+        guard item.isWebNote else { return item.sourceApp }
+        let title = item.pageTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !title.isEmpty { return title }
+        if let host = item.pageURL.flatMap(URL.init(string:))?.host, !host.isEmpty { return host }
+        return item.sourceApp
+    }
+
     private var icon: some View {
-        Image(systemName: item.type.symbolName)
+        Image(systemName: item.isWebNote ? "note.text" : item.type.symbolName)
             .frame(width: 24, height: 24)
             .foregroundStyle(.secondary)
     }

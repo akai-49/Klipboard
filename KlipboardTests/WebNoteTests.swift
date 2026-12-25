@@ -106,4 +106,40 @@ final class WebNoteTests: XCTestCase {
         XCTAssertEqual(restored.note, "important")
         XCTAssertTrue(restored.isWebNote)
     }
+
+    func testNotesTabShowsOnlyNotes() {
+        let vm = ClipboardViewModel(store: store, snippets: SnippetStore(fileURL: nil), startMonitoring: false)
+        let saved = note("quote", comment: nil)
+        vm.addWebNote(saved)
+        vm.capture(ClipItem(type: .text, text: "plain text"))
+
+        vm.filter = .notes
+
+        XCTAssertEqual(vm.entries.map(\.id), [saved.id])
+    }
+
+    func testSearchFindsPageTitleAndAddress() {
+        let vm = ClipboardViewModel(store: store, snippets: SnippetStore(fileURL: nil), startMonitoring: false)
+        let byTitle = note("pricing quote", comment: nil, url: "https://example.com/a", title: "Stripe Billing")
+        let byURL = note("webhook quote", comment: nil, url: "https://stripe.com/docs", title: "Docs")
+        let other = note("other quote", comment: nil, url: "https://example.com/b", title: "Other")
+        vm.addWebNote(byTitle)
+        vm.addWebNote(byURL)
+        vm.addWebNote(other)
+
+        vm.filter = .notes
+        vm.searchText = "stripe"
+
+        XCTAssertEqual(Set(vm.entries.map(\.id)), [byTitle.id, byURL.id])
+        XCTAssertTrue(byTitle.searchableText.localizedCaseInsensitiveContains("stripe"))
+        XCTAssertTrue(byURL.searchableText.localizedCaseInsensitiveContains("stripe"))
+    }
+
+    func testNoteIsNotAddedToPasteStack() {
+        let vm = ClipboardViewModel(store: store, snippets: SnippetStore(fileURL: nil), startMonitoring: false)
+        vm.togglePasteStack()
+        vm.addWebNote(note("quote", comment: nil))
+
+        XCTAssertTrue(vm.pasteStack.queue.isEmpty)
+    }
 }
