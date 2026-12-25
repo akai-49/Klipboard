@@ -347,7 +347,7 @@ struct FilterBar: View {
                     Text(filter.title)
                         .font(.system(size: 11, weight: .medium))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .fixedSize()
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(0.07)))
