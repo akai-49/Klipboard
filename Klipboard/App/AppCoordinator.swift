@@ -24,6 +24,7 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
     private var panelKeyMonitor: Any?
     private var cancellables = Set<AnyCancellable>()
     private var activeShortcuts: [KeyCombo?] = []
+    private let noteInbox = NoteInbox()
 
     /// ANSI 1…9 key codes, in order.
     private static let digitKeyCodes: [UInt16] = [
@@ -91,6 +92,31 @@ final class AppCoordinator: NSObject, ObservableObject, NSWindowDelegate {
             }
             // After launch finishes: a modal alert here would hold it up.
             DispatchQueue.main.async { self.reportDamagedFiles() }
+
+            connectBrowsers()
+            drainNoteInbox()
+            noteInbox.watch { [weak self] in
+                MainActor.assumeIsolated { self?.drainNoteInbox() }
+            }
+        }
+    }
+
+    /// Browsers start Klipboard from a saved path, which is wrong after the app is moved.
+    private func connectBrowsers() {
+        guard Prefs.browserNotes, let executable = Bundle.main.executableURL else { return }
+        do {
+            try BrowserConnector(home: FileManager.default.homeDirectoryForCurrentUser, executable: executable).connect()
+        } catch {
+            NSLog("Klipboard: could not connect browsers: \(error)")
+        }
+    }
+
+    private func drainNoteInbox() {
+        noteInbox.empty { savedNote in
+            if let item = savedNote.item {
+                viewModel.addWebNote(item)
+                store.waitForDisk()
+            }
         }
     }
 

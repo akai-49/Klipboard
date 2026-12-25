@@ -25,6 +25,10 @@ enum Prefs {
         static let panelWidth = "panelWidth"
         static let panelHeight = "panelHeight"
         static let hasCompletedWelcome = "hasCompletedWelcome"
+        static let browserNotes = "browserNotes"
+        static let aiAccess = "aiAccess"
+        static let aiReadHistory = "aiReadHistory"
+        static let aiAddNotes = "aiAddNotes"
         static func shortcut(_ action: HotkeyAction) -> String { "shortcut.\(action.rawValue)" }
     }
 
@@ -65,6 +69,10 @@ enum Prefs {
             Key.maxFileCopyMB: Default.maxFileCopyMB,
             Key.panelWidth: Default.panelWidth,
             Key.panelHeight: Default.panelHeight,
+            Key.browserNotes: false,
+            Key.aiAccess: false,
+            Key.aiReadHistory: false,
+            Key.aiAddNotes: false,
         ]
         for action in HotkeyAction.allCases {
             values[Key.shortcut(action)] = KeyCombo.encode(action.defaultCombo)
@@ -117,6 +125,26 @@ enum Prefs {
     static var hasCompletedWelcome: Bool {
         get { defaults.bool(forKey: Key.hasCompletedWelcome) }
         set { defaults.set(newValue, forKey: Key.hasCompletedWelcome) }
+    }
+
+    static var browserNotes: Bool {
+        get { defaults.bool(forKey: Key.browserNotes) }
+        set { defaults.set(newValue, forKey: Key.browserNotes) }
+    }
+
+    static var aiAccess: Bool {
+        get { defaults.bool(forKey: Key.aiAccess) }
+        set { defaults.set(newValue, forKey: Key.aiAccess) }
+    }
+
+    static var aiReadHistory: Bool {
+        get { defaults.bool(forKey: Key.aiReadHistory) }
+        set { defaults.set(newValue, forKey: Key.aiReadHistory) }
+    }
+
+    static var aiAddNotes: Bool {
+        get { defaults.bool(forKey: Key.aiAddNotes) }
+        set { defaults.set(newValue, forKey: Key.aiAddNotes) }
     }
 
     static var ignoredApps: [String] {
