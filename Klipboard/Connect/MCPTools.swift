@@ -42,22 +42,10 @@ final class MCPTools {
         self.access = access
     }
 
+    /// Every tool, whatever is switched on: AI apps read this list once, when they connect.
+    /// `call` checks the switches each time.
     func listTools() -> [[String: Any]] {
-        let current = access()
-        var tools: [[String: Any]] = []
-
-        if current.read {
-            tools.append(searchNotesSchema())
-            tools.append(listNotesSchema())
-            tools.append(getNoteSchema())
-        }
-        if current.read && current.history {
-            tools.append(searchClipboardSchema())
-        }
-        if current.read && current.add {
-            tools.append(addNoteSchema())
-        }
-        return tools
+        [searchNotesSchema(), listNotesSchema(), getNoteSchema(), searchClipboardSchema(), addNoteSchema()]
     }
 
     func call(name: String, arguments: [String: Any]) -> CallOutcome {

@@ -157,23 +157,63 @@ final class MCPServerTests: XCTestCase {
         XCTAssertFalse(text.contains("Secret quote"))
     }
 
-    func testHistoryNeedsItsOwnSwitch() throws {
-        let (server, _) = makeServer(access: { AIAccess(read: true, history: false, add: false) })
-        let listReply = try XCTUnwrap(send([
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "tools/list",
-        ], to: server))
-
-        let listResult = try XCTUnwrap(listReply["result"] as? [String: Any])
-        let tools = try XCTUnwrap(listResult["tools"] as? [[String: Any]])
+    func testToolsAreListedWhenAccessIsOff() throws {
+        // AI apps read the list once, so a tool missing from it stays missing after access is turned on.
+        let (server, _) = makeServer(access: { AIAccess(read: false, history: false, add: false) })
+        let reply = try XCTUnwrap(send(["jsonrpc": "2.0", "id": 1, "method": "tools/list"], to: server))
+        let tools = try XCTUnwrap((reply["result"] as? [String: Any])?["tools"] as? [[String: Any]])
         let names = tools.compactMap { $0["name"] as? String }
-        XCTAssertEqual(names, ["search_notes", "list_notes", "get_note"])
-        XCTAssertFalse(names.contains("search_clipboard"))
+        XCTAssertEqual(names, ["search_notes", "list_notes", "get_note", "search_clipboard", "add_note"])
+    }
 
-        let callResult = try callTool("search_clipboard", arguments: ["query": "test"], on: server)
-        XCTAssertEqual(callResult["isError"] as? Bool, true)
-        XCTAssertTrue(try resultText(callResult).contains("Settings → Connect"))
+    func testEveryToolRefusesWhenItsSwitchIsOff() throws {
+        try writeHistory([ClipItem(type: .text, text: "a private line of text")])
+        let arguments: [String: Any] = [
+            "query": "private", "id": UUID().uuidString, "text": "new text", "page_url": "https://a.com",
+        ]
+        let off = AIAccess(read: false, history: false, add: false)
+        let readOnly = AIAccess(read: true, history: false, add: false)
+        let cases = ["search_notes", "list_notes", "get_note", "search_clipboard", "add_note"].map { ($0, off) }
+            + [("search_clipboard", readOnly), ("add_note", readOnly)]
+
+        for (tool, access) in cases {
+            let (server, inbox) = makeServer(access: { access })
+            let result = try callTool(tool, arguments: arguments, on: server)
+            XCTAssertEqual(result["isError"] as? Bool, true, tool)
+            XCTAssertTrue(try resultText(result).contains("Settings → Connect"), tool)
+            XCTAssertFalse(try resultText(result).contains("private line"), tool)
+            XCTAssertTrue(inbox.waiting().isEmpty, tool)
+        }
+    }
+
+    func testOldVersionNeverAnswersAfterAnUpdate() throws {
+        let (server, _) = makeServer()
+        let input = Pipe(), output = Pipe()
+        let line = Data(#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#.utf8) + Data([0x0A])
+        input.fileHandleForWriting.write(line)
+        var restarts = 0
+
+        server.serve(
+            input: input.fileHandleForReading, output: output.fileHandleForWriting,
+            isReplaced: { true }, restart: { restarts += 1 }
+        )
+
+        XCTAssertEqual(restarts, 1)
+        try output.fileHandleForWriting.close()
+        XCTAssertTrue(output.fileHandleForReading.readDataToEndOfFile().isEmpty)
+        // The request is still there for the new version.
+        XCTAssertEqual(input.fileHandleForReading.availableData, line)
+    }
+
+    func testReplacedFileIsNoticed() throws {
+        let app = folder.appendingPathComponent("app")
+        try Data("old".utf8).write(to: app)
+        let version = RunningVersion(path: app.path)
+        XCTAssertFalse(version.isReplaced)
+        try FileManager.default.removeItem(at: app)
+        XCTAssertTrue(version.isReplaced)
+        try Data("new".utf8).write(to: app)
+        XCTAssertTrue(version.isReplaced)
     }
 
     func testAccessIsCheckedOnEveryCall() throws {

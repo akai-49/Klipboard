@@ -21,14 +21,27 @@ final class MCPServer {
     static func runAsHelper(_ arguments: [String] = CommandLine.arguments) -> Bool {
         guard arguments.dropFirst().contains("--mcp") else { return false }
         let server = MCPServer()
-        server.serve(input: FileHandle.standardInput, output: FileHandle.standardOutput)
+        let version = Bundle.main.executablePath.map(RunningVersion.init(path:))
+        server.serve(
+            input: FileHandle.standardInput, output: FileHandle.standardOutput,
+            isReplaced: { version?.isReplaced ?? false }, restart: { version?.restart() }
+        )
         return true
     }
 
-    func serve(input: FileHandle, output: FileHandle) {
+    func serve(
+        input: FileHandle, output: FileHandle,
+        isReplaced: () -> Bool = { false }, restart: () -> Void = {}
+    ) {
         var buffer = Data()
 
         while true {
+            Self.waitForData(input)
+            // Checked before reading, so the new version finds the whole request.
+            if isReplaced() {
+                if buffer.isEmpty { restart() }
+                return
+            }
             let chunk = input.availableData
             if chunk.isEmpty {
                 break
@@ -48,6 +61,12 @@ final class MCPServer {
             if buffer.last == 0x0D { buffer.removeLast() }
             _ = Self.writeReplyIfNeeded(for: buffer, using: self, to: output)
         }
+    }
+
+    /// Waits until there is something to read, or the connection closed, without reading it.
+    private static func waitForData(_ input: FileHandle) {
+        var descriptor = pollfd(fd: input.fileDescriptor, events: Int16(POLLIN), revents: 0)
+        while poll(&descriptor, 1, -1) < 0, errno == EINTR {}
     }
 
     func reply(to line: Data) -> Data? {
