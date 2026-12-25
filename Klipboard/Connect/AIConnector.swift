@@ -15,7 +15,7 @@ enum AIApp: CaseIterable, Identifiable, Hashable {
         switch self {
         case .claudeDesktop: return "Claude Desktop"
         case .claudeCode: return "Claude Code"
-        case .chatGPT: return "ChatGPT and Codex"
+        case .chatGPT: return "Codex (in the ChatGPT app)"
         case .antigravity: return "Antigravity"
         case .geminiCLI: return "Gemini CLI"
         case .gemini: return "Gemini (Mac app)"
