@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy policy | Klipboard</title>
+  <meta name="description" content="What Klipboard saves on your Mac, when it goes online, and what connected AI apps can read." />
+  <link rel="canonical" href="https://klipboard-beryl.vercel.app/privacy.html" />
+  <meta name="theme-color" content="#2b7463" />
+  <link rel="icon" type="image/png" href="images/icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="page.css" />
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="images/icon-180.png" width="40" height="40" alt="" />Klipboard</a>
+    <a href="./">Back to the website</a>
+  </header>
+  <main>
+    <h1>Privacy policy</h1>
+    <p>Last updated: 26 December 2026</p>
+    <div class="short">
+      <p><strong>In short:</strong> what you copy stays on your Mac. The developer never receives it. It leaves your Mac only if you connect an AI app and let it read, or if you share it yourself.</p>
+    </div>
+    <p>This policy covers the Klipboard app for Mac, the Klipboard browser extension and this website. Klipboard is made by Abhishek Hiremath.</p>
+
+    <h2>What the app saves on your Mac</h2>
+    <ul>
+      <li>What you copy: text, links, images, files and colors, with the time and the name of the app you copied from.</li>
+      <li>Screenshots you save as files, unless you turn that off.</li>
+      <li>Text read from images, short titles, your notes, names, snippets and settings.</li>
+    </ul>
+    <p>This is kept in <code>~/Library/Application Support/Klipboard/</code>. Klipboard doesn’t add its own encryption, so anyone who can use your Mac account could open it. We recommend turning on FileVault in macOS.</p>
+    <p>Klipboard skips copies that password managers mark as private, unless you change that setting. You can also ignore apps, pause Klipboard, delete items, clear your history or have old items deleted automatically.</p>
+
+    <h2>When the app goes online</h2>
+    <ul>
+      <li><strong>Updates:</strong> it asks GitHub whether there is a new version and downloads it from there. GitHub can see your IP address. You can turn automatic checks off in Settings.</li>
+      <li><strong>Translate:</strong> macOS may download a language from Apple. The translation itself happens on your Mac.</li>
+    </ul>
+    <p>The built-in AI runs on your Mac. Klipboard has no account, no ads, no analytics and no tracking.</p>
+
+    <h2>AI apps you connect</h2>
+    <p>This is off until you turn it on in Settings, under Connect. There are separate switches for reading notes, reading clipboard history and adding notes.</p>
+    <p>When a connected AI app reads something, that text goes to the company behind the app, such as Anthropic, OpenAI or Google, and their privacy policy applies. Klipboard hides single words and text that looks like a password, code or key, but it can’t recognize every secret. Keep clipboard history access off if you copy sensitive text.</p>
+
+    <h2>The browser extension</h2>
+    <ul>
+      <li>When you save a note, it sends the selected text, your note, the page title, the page address and the browser’s name to the Klipboard app on the same Mac.</li>
+      <li>When you open its popup, it reads the text you selected and sends the page address to the app, to show earlier notes from that page.</li>
+      <li>A note you haven’t finished is kept in the browser until you save it or close the browser.</li>
+    </ul>
+    <p>It works only when you use it. It doesn’t record the pages you visit, and it sends nothing to the developer or to any server.</p>
+
+    <h2>This website</h2>
+    <p>The website sets no cookies and has no analytics. To show the page, your browser contacts Vercel, which hosts it, Google Fonts for the lettering, and GitHub for the download and star numbers. They can see your IP address and basic browser details, and their own privacy policies apply.</p>
+
+    <h2>Reports and feedback</h2>
+    <p>Problems and feedback are posted on GitHub under your GitHub name, and <strong>everyone can read them</strong>. Never include passwords or private text.</p>
+
+    <h2>Deleting your data</h2>
+    <p>Delete items in Klipboard, or quit it and delete the folder named above. Removing the app alone doesn’t remove that folder. Backups you exported stay where you saved them.</p>
+    <p>The developer has no copy of your data, so there is nothing to request or delete from us.</p>
+
+    <h2>Changes and questions</h2>
+    <p>If this policy changes, the new version and its date will be on this page. Earlier versions are in the <a href="https://github.com/akai-49/Klipboard/commits/main/docs/privacy.html">change history</a>. For questions, <a href="https://github.com/akai-49/Klipboard/issues/new/choose">write to us on GitHub</a>.</p>
+  </main>
+  <footer><a href="terms.html">Terms of use</a><a href="https://github.com/akai-49/Klipboard/issues/new/choose">Report a problem or give feedback</a></footer>
+</body>
+</html>

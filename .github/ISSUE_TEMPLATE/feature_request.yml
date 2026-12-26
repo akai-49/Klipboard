@@ -1,0 +1,33 @@
+name: Suggest a feature
+description: An idea that would make Klipboard more useful
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Tell us about the task, and what is slow or missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often would you use it?
+      options:
+        - Every day
+        - Every week
+        - Now and then
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: For example, another app that does this well. This page is public, so please don't share private text.

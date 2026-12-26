@@ -203,6 +203,12 @@ Global shortcuts can be changed in **Settings → Shortcuts**; the modifiers for
 - **Website ([`docs/`](docs/))**: Served by Vercel at [klipboard-beryl.vercel.app](https://klipboard-beryl.vercel.app), with `/Klipboard.dmg` redirecting to the latest GitHub release and the installer at `/install.sh`.
 - **Homebrew Cask ([`Casks/klipboard.rb`](Casks/klipboard.rb))**: The template for the [akai-49/homebrew-klipboard](https://github.com/akai-49/homebrew-klipboard) tap. CI fills in the version and checksum after each release. Newer Homebrew asks you to trust third-party taps first, hence `brew trust akai-49/klipboard`.
 
+## Help and feedback
+
+[Report a problem, suggest a feature or give feedback](https://github.com/akai-49/Klipboard/issues/new/choose). Reports are public, so leave out passwords and private text. Please report security problems [privately](.github/SECURITY.md).
+
+[Privacy policy](https://klipboard-beryl.vercel.app/privacy.html) · [Terms of use](https://klipboard-beryl.vercel.app/terms.html)
+
 ## License
 
 Released under the [MIT License](LICENSE). Copyright © 2026 Abhishek Hiremath.

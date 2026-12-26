@@ -1,0 +1,73 @@
+name: Report a problem
+description: Something in Klipboard doesn't work as it should
+title: "[Problem] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. **Everything here is public.** Please don't include passwords, private text or screenshots that show them.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options:
+        - Copying, history or pasting
+        - Search, titles or built-in AI
+        - Browser extension or notes
+        - Connecting an AI app
+        - Installing, updating or permissions
+        - Website
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Also tell us what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+      placeholder: |
+        1. Copy some text
+        2. Press Option + V
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Klipboard version
+      description: In Finder, select Klipboard in Applications and press Command + I.
+      placeholder: 0.7.0
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac type
+      description: Apple menu > About This Mac.
+      placeholder: macOS 26.1, Apple silicon
+    validations:
+      required: true
+  - type: input
+    id: other
+    attributes:
+      label: Browser or AI app, if it matters
+      placeholder: Chrome 159, Claude app
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: You can drag a screenshot here. Check first that it shows nothing private.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: I removed passwords and private text
+          required: true

@@ -1,0 +1,42 @@
+name: Give feedback
+description: Tell us what you like and what you would change
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Short answers are fine. **Everything here is public**, so please don't share private text.
+  - type: dropdown
+    id: rating
+    attributes:
+      label: How do you like Klipboard?
+      options:
+        - "5 - Love it"
+        - "4 - Like it"
+        - "3 - It's okay"
+        - "2 - Needs work"
+        - "1 - Not for me"
+    validations:
+      required: true
+  - type: textarea
+    id: like
+    attributes:
+      label: What do you like?
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you change?
+    validations:
+      required: true
+  - type: dropdown
+    id: uses
+    attributes:
+      label: What do you use?
+      multiple: true
+      options:
+        - Clipboard history
+        - Search
+        - Snippets or paste stack
+        - Built-in AI or Translate
+        - Browser notes
+        - Connected AI apps
