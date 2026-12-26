@@ -205,7 +205,7 @@ Global shortcuts can be changed in **Settings → Shortcuts**; the modifiers for
 
 ## Help and feedback
 
-[Report a problem, suggest a feature or give feedback](https://github.com/akai-49/Klipboard/issues/new/choose). Reports are public, so leave out passwords and private text. Please report security problems [privately](.github/SECURITY.md).
+[Report a problem, suggest a feature or give feedback](https://klipboard-beryl.vercel.app/#help) on the website, without an account. You can also [open an issue](https://github.com/akai-49/Klipboard/issues/new/choose), but issues are public, so leave out passwords and private text. Please report security problems [privately](.github/SECURITY.md).
 
 [Privacy policy](https://klipboard-beryl.vercel.app/privacy.html) · [Terms of use](https://klipboard-beryl.vercel.app/terms.html)
 

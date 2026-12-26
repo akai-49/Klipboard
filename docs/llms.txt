@@ -52,6 +52,6 @@ Any Mac with macOS 14 Sonoma or later, with Apple silicon or Intel. Translate ne
 - [Download](https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg): the latest version
 - [Privacy policy](https://klipboard-beryl.vercel.app/privacy.html)
 - [Terms of use](https://klipboard-beryl.vercel.app/terms.html)
-- [Report a problem or give feedback](https://github.com/akai-49/Klipboard/issues/new/choose)
+- [Report a problem or give feedback](https://klipboard-beryl.vercel.app/#help)
 - [Source code and full documentation](https://github.com/akai-49/Klipboard)
 - Homebrew: `brew trust akai-49/klipboard && brew install --cask akai-49/klipboard/klipboard`

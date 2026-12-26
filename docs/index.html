@@ -307,7 +307,22 @@
     .transcript { margin-top: 14px; border: 0; }
     .transcript summary { font-size: 19px; }
     .faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 30px 64px; grid-column: 1 / -1; margin-top: 30px; }
-    .wide { grid-column: 1 / -1; }
+
+    .feedback { max-width: 640px; }
+    .feedback fieldset { margin: 24px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+    .feedback legend, .feedback > label { display: block; margin-top: 20px; padding: 0; font-weight: 600; }
+    .feedback legend { margin: 0 0 4px; }
+    .feedback fieldset label { display: flex; align-items: center; gap: 9px; min-height: 40px; }
+    .feedback fieldset input { width: 20px; height: 20px; margin: 0; accent-color: var(--pen); }
+    .feedback > input, .feedback textarea { width: 100%; margin-top: 6px; padding: 11px 13px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; }
+    .feedback textarea { resize: vertical; }
+    .feedback .hint { margin-top: 6px; font-size: 17px; }
+    .feedback .button { margin-top: 24px; border: 0; cursor: pointer; font-family: inherit; }
+    .feedback .button:disabled { opacity: 0.6; cursor: default; }
+    .feedback .result { margin-top: 14px; min-height: 28px; font-weight: 600; }
+    .feedback .result[data-failed] { color: var(--red); }
+    .feedback .robots { position: absolute; left: -9999px; }
+    .links h3 { margin: 26px 0 4px; font-size: 22px; }
     .faq h3 { margin-bottom: 6px; font-size: 22px; }
 
     /* Popups: as large as the window allows, keeping the shape of the picture */
@@ -650,17 +665,35 @@
     </section>
 
     <section class="paper" id="help">
-      <div class="wide">
+      <form class="feedback" id="feedback">
         <h2>Help and feedback</h2>
-        <p>The forms are on GitHub and need a free account. Everything except security reports is public, so leave out passwords and private text.</p>
-      </div>
-      <div class="faq">
-        <div><h3><a href="https://github.com/akai-49/Klipboard/issues/new?template=bug_report.yml">Report a problem</a></h3><p>Something doesn’t work? Tell us what happened and how to repeat it.</p></div>
-        <div><h3><a href="https://github.com/akai-49/Klipboard/issues/new?template=feature_request.yml">Suggest a feature</a></h3><p>Tell us what you’re trying to do and what would help.</p></div>
-        <div><h3><a href="https://github.com/akai-49/Klipboard/issues/new?template=feedback.yml">Give feedback</a></h3><p>Rate Klipboard, and say what you like and what you’d change.</p></div>
-        <div><h3><a href="https://github.com/akai-49/Klipboard/security/advisories/new">Report a security problem</a></h3><p>This one is private. Only the maintainer can see it.</p></div>
-        <div><h3><a href="privacy.html">Privacy policy</a></h3><p>What stays on your Mac, when Klipboard goes online, and what AI apps can read.</p></div>
-        <div><h3><a href="terms.html">Terms of use</a></h3><p>The simple rules for using a free, open-source app.</p></div>
+        <p>Report a problem, share an idea or tell us what you think. You don’t need an account, and only the developer can read it.</p>
+        <fieldset>
+          <legend>What is it about?</legend>
+          <label><input type="radio" name="kind" value="problem" required checked /> A problem</label>
+          <label><input type="radio" name="kind" value="idea" /> An idea</label>
+          <label><input type="radio" name="kind" value="feedback" /> Feedback</label>
+        </fieldset>
+        <label for="message">Your message</label>
+        <textarea id="message" name="message" rows="6" maxlength="5000" required aria-describedby="message-hint"></textarea>
+        <p class="hint" id="message-hint">For a problem, say what you did and what happened. Leave out passwords and private text.</p>
+        <label for="version">Klipboard and macOS version (optional)</label>
+        <input id="version" name="version" maxlength="60" placeholder="0.7.0, macOS 26.1" />
+        <label for="email">Your email, if you want a reply (optional)</label>
+        <input id="email" name="email" type="email" maxlength="200" autocomplete="email" />
+        <div class="robots" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <button class="button" type="submit">Send</button>
+        <p class="result" id="feedback-result" role="status"></p>
+        <noscript><p>This form needs JavaScript. You can <a href="https://github.com/akai-49/Klipboard/issues/new/choose">write to us on GitHub</a> instead.</p></noscript>
+      </form>
+      <div class="second links">
+        <h2>Good to know</h2>
+        <h3><a href="privacy.html">Privacy policy</a></h3>
+        <p>What stays on your Mac, when Klipboard goes online, and what AI apps can read.</p>
+        <h3><a href="terms.html">Terms of use</a></h3>
+        <p>The simple rules for using a free, open-source app.</p>
+        <h3><a href="https://github.com/akai-49/Klipboard/security/advisories/new">Report a security problem</a></h3>
+        <p>Sent privately on GitHub. It needs a free account.</p>
       </div>
     </section>
   </main>
@@ -719,6 +752,31 @@
     }
     boxes.forEach(function(box) { box.addEventListener('change', countTicks); });
     countTicks();
+
+    document.getElementById('feedback').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      var form = event.target;
+      var button = form.querySelector('button');
+      var result = document.getElementById('feedback-result');
+      button.disabled = true;
+      result.removeAttribute('data-failed');
+      result.textContent = 'Sending…';
+      try {
+        var response = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        if (!response.ok) throw new Error();
+        form.reset();
+        result.textContent = 'Sent. Thank you!';
+      } catch (error) {
+        // What was typed stays in the form.
+        result.setAttribute('data-failed', '');
+        result.textContent = 'It wasn’t sent. Please check the form and try again in a moment.';
+      }
+      button.disabled = false;
+    });
 
     // Live numbers from GitHub. If it can't be reached, they stay hidden.
     (async function() {
