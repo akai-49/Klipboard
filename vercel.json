@@ -7,6 +7,21 @@
       "source": "/Klipboard.dmg",
       "destination": "https://github.com/akai-49/Klipboard/releases/latest/download/Klipboard.dmg",
       "permanent": false
+    },
+    {
+      "source": "/:file(icon\\.png|icon-180\\.png|screenshot-menu\\.png|screenshot-panel\\.png|screenshot-panel\\.jpg|social\\.jpg|demo-poster\\.jpg)",
+      "destination": "/images/:file",
+      "permanent": true
+    },
+    {
+      "source": "/:file(demo\\.mp4|demo\\.vtt)",
+      "destination": "/videos/:file",
+      "permanent": true
+    },
+    {
+      "source": "/:file(klipboard-extension\\.zip)",
+      "destination": "/downloads/:file",
+      "permanent": true
     }
   ]
 }

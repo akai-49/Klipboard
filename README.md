@@ -4,15 +4,15 @@
 
 ## See how it works
 
-<p align="center"><a href="https://klipboard-beryl.vercel.app/#demo"><img src="docs/demo-poster.jpg" alt="Watch the Klipboard demo video" width="650"></a></p>
+<p align="center"><a href="https://klipboard-beryl.vercel.app/#demo"><img src="docs/images/demo-poster.jpg" alt="Watch the Klipboard demo video" width="650"></a></p>
 
 <p align="center"><a href="https://klipboard-beryl.vercel.app/#demo"><b>▶ Watch the 2-minute demo</b></a> (animated, with an AI voice and captions)</p>
 
 ## Screenshots
 
-<p align="center"><img src="docs/screenshot-panel.png" alt="Klipboard panel showing clipboard history" width="650"></p>
+<p align="center"><img src="docs/images/screenshot-panel.png" alt="Klipboard panel showing clipboard history" width="650"></p>
 
-<p align="center"><img src="docs/screenshot-menu.png" alt="Klipboard menu bar menu" width="320"></p>
+<p align="center"><img src="docs/images/screenshot-menu.png" alt="Klipboard menu bar menu" width="320"></p>
 
 ## Features
 
@@ -39,7 +39,7 @@ AI actions and automatic titles need macOS 26 or later on Apple silicon, with Ap
 ### Notes from the web
 Save text from web pages with your own note, the page title and the link. Works in **Chrome** and **Brave**.
 1. Open **Settings → Connect** and turn on **Save notes from browsers**.
-2. Download the [extension](https://klipboard-beryl.vercel.app/klipboard-extension.zip), open the zip and keep the **Klipboard Extension** folder somewhere safe.
+2. Download the [extension](https://klipboard-beryl.vercel.app/downloads/klipboard-extension.zip), open the zip and keep the **Klipboard Extension** folder somewhere safe.
 3. Open `chrome://extensions` or `brave://extensions`, turn on **Developer mode**, click **Load unpacked** and choose that folder (the folder, not a file inside it).
 4. Select text on a page and press **`⌥⇧K`**, or right-click → *Save to Klipboard*.
 
@@ -201,7 +201,6 @@ Global shortcuts can be changed in **Settings → Shortcuts**; the modifiers for
 
 - **GitHub Releases ([`.github/workflows/release.yml`](.github/workflows/release.yml))**: Every push to `main` builds the universal DMG on macOS and publishes it to the release for the version in `project.yml` (e.g. `v0.4.0`), as both `Klipboard-<version>.dmg` and `Klipboard.dmg`. To release a new version, bump `MARKETING_VERSION` and push.
 - **Website ([`docs/`](docs/))**: Served by Vercel at [klipboard-beryl.vercel.app](https://klipboard-beryl.vercel.app), with `/Klipboard.dmg` redirecting to the latest GitHub release and the installer at `/install.sh`.
-- **Demo video ([`video/`](video/))**: The captions and scenes are in `video/demo.html`; open it in a browser to preview. `node video/render.mjs` writes `docs/demo.mp4` and its preview image (needs Google Chrome and ffmpeg). Then `uv run video/voice.py` adds the voice and writes the captions; what is said is listed at the top of that file.
 - **Homebrew Cask ([`Casks/klipboard.rb`](Casks/klipboard.rb))**: The template for the [akai-49/homebrew-klipboard](https://github.com/akai-49/homebrew-klipboard) tap. CI fills in the version and checksum after each release. Newer Homebrew asks you to trust third-party taps first, hence `brew trust akai-49/klipboard`.
 
 ## License

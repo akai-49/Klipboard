@@ -13,9 +13,9 @@ path, version = sys.argv[1:]
 found = json.load(open(path))["version"]
 sys.exit(f"extension/manifest.json says {found}, project.yml says {version}" if found != version else 0)
 P
-rm -f docs/klipboard-extension.zip "dist/klipboard-extension-store-${VERSION}.zip"
+rm -f docs/downloads/klipboard-extension.zip "dist/klipboard-extension-store-${VERSION}.zip"
 (cd "${TMP}" && zip -qrX extension.zip "Klipboard Extension")
-mv "${TMP}/extension.zip" docs/klipboard-extension.zip
+mv "${TMP}/extension.zip" docs/downloads/klipboard-extension.zip
 # Stores give the extension their own ID and refuse a key.
 python3 - "${FOLDER}/manifest.json" <<'P'
 import json, sys
@@ -24,4 +24,4 @@ json.dump(manifest, open(sys.argv[1], "w"), indent=2)
 P
 (cd "${FOLDER}" && zip -qrX "${TMP}/store.zip" .)
 mv "${TMP}/store.zip" "dist/klipboard-extension-store-${VERSION}.zip"
-echo "docs/klipboard-extension.zip and dist/klipboard-extension-store-${VERSION}.zip"
+echo "docs/downloads/klipboard-extension.zip and dist/klipboard-extension-store-${VERSION}.zip"
