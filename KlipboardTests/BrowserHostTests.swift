@@ -45,6 +45,13 @@ final class BrowserHostTests: XCTestCase {
         XCTAssertFalse(BrowserHost.isBrowserLaunch(["K", "--mcp"]))
     }
 
+    func testNoteMovedFromTheBrowserKeepsItsDate() throws {
+        let (host, inbox) = makeHost()
+        let note: [String: Any] = ["type": "save", "text": "q", "url": "https://example.com/a", "title": "A", "savedAt": 1_700_000_000_000.0]
+        XCTAssertEqual(try send(note, to: host)["ok"] as? Bool, true)
+        XCTAssertEqual(inbox.waiting().first?.createdAt, Date(timeIntervalSince1970: 1_700_000_000))
+    }
+
     func testSaveWritesToInbox() throws {
         let (host, inbox) = makeHost(isAppRunning: true)
         let reply = try send([

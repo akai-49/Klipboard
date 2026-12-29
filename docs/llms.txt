@@ -32,7 +32,7 @@ Yes, if you allow it. Turn on AI access in Settings, under Connect, then connect
 
 ### How do I save notes from a web page?
 
-Add the Klipboard extension to Chrome or Brave and turn on browser notes in Settings, under Connect. Then select text on a page, press ⌥⇧K, type a note and click Save. The note is kept in Klipboard with the page title and link.
+Add the Klipboard extension to Firefox, Chrome or Brave and turn on browser notes in Settings, under Connect. Then select text on a page, press ⌥⇧K, type a note and click Save. The note is kept in Klipboard with the page title and link.
 
 ### Can I search for text inside screenshots?
 

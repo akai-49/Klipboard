@@ -1,11 +1,11 @@
 import {
-  NATIVE_HOST,
   isWebPage,
   notePayload,
   errorText,
   detectBrowser,
   readSelection,
 } from "./note.js";
+import { saveNote, listNotes, browserNotes, moveNotesToApp } from "./store.js";
 
 const pageHostEl = document.getElementById("page-host");
 const statusEl = document.getElementById("status");
@@ -15,6 +15,7 @@ const noteInput = document.getElementById("note-input");
 const saveBtn = document.getElementById("save-btn");
 const earlierSection = document.getElementById("earlier-section");
 const earlierList = document.getElementById("earlier-list");
+const allNotesBtn = document.getElementById("all-notes");
 
 let currentTab = null;
 let selectedText = "";
@@ -74,10 +75,7 @@ function renderNotes(notes) {
 
 async function loadEarlierNotes(url) {
   try {
-    const res = await chrome.runtime.sendNativeMessage(NATIVE_HOST, {
-      type: "list",
-      url,
-    });
+    const res = await listNotes(url);
     if (res?.ok) {
       renderNotes(res.notes);
     } else if (res?.error) {
@@ -88,7 +86,7 @@ async function loadEarlierNotes(url) {
   }
 }
 
-async function saveNote() {
+async function save() {
   if (!currentTab || saveBtn.disabled) return;
   saveBtn.disabled = true;
   clearStatus();
@@ -101,7 +99,7 @@ async function saveNote() {
       title: currentTab.title ?? "",
       browser: detectBrowser(),
     });
-    const res = await chrome.runtime.sendNativeMessage(NATIVE_HOST, payload);
+    const res = await saveNote(payload);
     if (!res?.ok) {
       showStatus(errorText(res?.error), "error");
       return;
@@ -109,12 +107,9 @@ async function saveNote() {
 
     await chrome.storage.session.remove(draftKey(currentTab.url));
     noteInput.value = "";
-    showStatus(
-      res.running === false
-        ? "Saved. It will appear when you open Klipboard."
-        : "Saved",
-      "ok"
-    );
+    if (res.kept) showStatus("Saved in this browser", "ok");
+    else showStatus(res.running === false ? "Saved. It will appear when you open Klipboard." : "Saved", "ok");
+    await showKeptNotes();
     await loadEarlierNotes(currentTab.url);
   } catch (err) {
     showStatus(errorText(err), "error");
@@ -123,7 +118,23 @@ async function saveNote() {
   }
 }
 
+/** Offer the list of kept notes only while there are any. */
+async function showKeptNotes() {
+  const count = (await browserNotes()).length;
+  allNotesBtn.hidden = count === 0;
+  allNotesBtn.textContent = `All notes in this browser (${count})`;
+}
+
 async function init() {
+  allNotesBtn.addEventListener("click", async () => {
+    await chrome.tabs.create({ url: chrome.runtime.getURL("notes.html") });
+    window.close();
+  });
+  if (!navigator.platform.startsWith("Mac")) {
+    document.getElementById("save-hint").textContent = "Ctrl+Enter to save";
+  }
+  await showKeptNotes();
+
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   currentTab = tab ?? null;
 
@@ -145,13 +156,13 @@ async function init() {
   noteInput.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
       e.preventDefault();
-      saveNote();
+      save();
     }
   });
 
   formEl.addEventListener("submit", (e) => {
     e.preventDefault();
-    saveNote();
+    save();
   });
 
   const stored = await chrome.storage.session.get(key);
@@ -165,6 +176,11 @@ async function init() {
     selectionEl.hidden = false;
   }
 
+  const moved = await moveNotesToApp();
+  if (moved) {
+    showStatus(`Moved ${moved} ${moved === 1 ? "note" : "notes"} from this browser to Klipboard`, "ok");
+    await showKeptNotes();
+  }
   await loadEarlierNotes(currentTab.url);
 }
 

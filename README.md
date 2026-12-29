@@ -37,11 +37,14 @@ This AI runs on your Mac and sends your clipboard nowhere. AI can make mistakes,
 AI actions and automatic titles need macOS 26 or later on Apple silicon, with Apple Intelligence turned on. Translate needs macOS 15 or later. Search by meaning works on every Mac, but finds more with automatic titles on.
 
 ### Notes from the web
-Save text from web pages with your own note, the page title and the link. Works in **Chrome** and **Brave**.
+Save text from web pages with your own note, the page title and the link. Works in **Firefox**, **Chrome** and **Brave**.
 1. Open **Settings → Connect** and turn on **Save notes from browsers**.
-2. Download the [extension](https://klipboard-beryl.vercel.app/downloads/klipboard-extension.zip), open the zip and keep the **Klipboard Extension** folder somewhere safe.
-3. Open `chrome://extensions` or `brave://extensions`, turn on **Developer mode**, click **Load unpacked** and choose that folder (the folder, not a file inside it).
-4. Select text on a page and press **`⌥⇧K`**, or right-click → *Save to Klipboard*.
+2. **Firefox** (142 or later): [add the extension](https://addons.mozilla.org/firefox/addon/klipboard/), then go to step 5.
+3. **Chrome and Brave:** download the [extension](https://klipboard-beryl.vercel.app/downloads/klipboard-extension.zip), open the zip and keep the **Klipboard Extension** folder somewhere safe.
+4. Open `chrome://extensions` or `brave://extensions`, turn on **Developer mode**, click **Load unpacked** and choose that folder (the folder, not a file inside it).
+5. Select text on a page and press **`⌥⇧K`**, or right-click → *Save to Klipboard*.
+
+The extension (0.7.1 or later) also works without the app: it keeps your notes in the browser, and moves them to Klipboard once you connect it.
 
 Web notes have their own **Notes** tab. History limits, auto-delete and Clear History never remove them.
 

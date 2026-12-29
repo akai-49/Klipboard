@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Klipboard notes</title>
+    <link rel="icon" href="icons/32.png" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="page">
+    <main class="container">
+      <h1>Your notes</h1>
+      <p class="hint">
+        Kept only in this browser. Removing the extension deletes them. On a Mac, the free
+        <a href="https://klipboard-beryl.vercel.app/">Klipboard app</a> can keep them for you: turn on
+        <strong>Save notes from browsers</strong> in its Settings, under Connect, and they move there.
+      </p>
+      <label class="sr-only" for="search">Search notes</label>
+      <input id="search" class="note-input" type="search" placeholder="Search notes" />
+      <p id="status" class="status" role="status" hidden></p>
+      <ul id="notes" class="earlier-list"></ul>
+    </main>
+    <script type="module" src="notes.js"></script>
+  </body>
+</html>

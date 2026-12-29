@@ -77,13 +77,17 @@ final class BrowserHost {
         guard isEnabled() else {
             return encode(ErrorReply(error: "Browser notes are off. Open Klipboard, go to Settings → Connect and turn on browser notes."))
         }
-        let savedNote = SavedNote(
+        var savedNote = SavedNote(
             text: request.text ?? "",
             note: request.note,
             pageURL: request.url ?? "",
             pageTitle: request.title,
             browser: request.browser
         )
+        // Notes the extension kept until Klipboard was installed.
+        if let savedAt = request.savedAt {
+            savedNote.createdAt = Date(timeIntervalSince1970: savedAt / 1000)
+        }
         guard savedNote.item != nil else {
             return encode(ErrorReply(error: "Only http and https pages with text or a title can be saved."))
         }
@@ -147,6 +151,7 @@ final class BrowserHost {
         let url: String?
         let title: String?
         let browser: String?
+        let savedAt: Double?
     }
 
     private struct PingReply: Encodable {

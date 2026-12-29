@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Klipboard",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Save quotes and notes from web pages to Klipboard.",
   "minimum_chrome_version": "121",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt5CUurw2VQ/4Vy+rPplzxDx7wPAnLtgvvM3TgFxcviv+MjouMzbZ8t0X0wBp8mPoEyHavZbc2FQUZQ8btWa3qy3AiDJBevbaV+FtZoHjwVKsl6cU+fKiQj1qNtizkR4AKKs7ioYK8iCnizUyIMqdZ7IdhmZhcGo7Ro4JbFw9DfOMFdpqwl0V3WHz1l2lIaA9GRrYmieloYKIWopX6JsbWYc06+ubH/70hhHdpmr7cDsTrb1jPGy7JNjWSsIC2abhAiy48yPJamuexd/LfqD2biQ6n+WrEKlwwcgr/1oMJ8UVix6sCe9GvxlFv+DBTOIpVJrsoWRfjFyCNl/yBfzrfwIDAQAB",

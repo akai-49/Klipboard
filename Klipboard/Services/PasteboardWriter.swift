@@ -41,6 +41,10 @@ enum PasteboardWriter {
             let urls = item.pasteableFileURLs()
             if !urls.isEmpty {
                 pasteboard.writeObjects(urls.map { $0 as NSURL })
+                // Terminals only paste text, so a file alone pastes nothing there.
+                if let paths = shellPaths(of: urls) {
+                    pasteboard.setString(paths, forType: .string)
+                }
             }
         case .color:
             if let data = item.payload {
@@ -50,6 +54,17 @@ enum PasteboardWriter {
                 pasteboard.setString(text, forType: .string)
             }
         }
+    }
+
+    /// The paths as Terminal types them when files are dropped on it. Nil if one holds a line break
+    /// or another control character, which a terminal could run.
+    private static func shellPaths(of urls: [URL]) -> String? {
+        let paths = urls.map(\.path)
+        guard !paths.contains(where: { $0.rangeOfCharacter(from: .controlCharacters.union(.newlines)) != nil }) else { return nil }
+        let plain = CharacterSet.alphanumerics.union(.init(charactersIn: "/._-+@%:,="))
+        return paths.map { path in
+            path.unicodeScalars.map { plain.contains($0) || !$0.isASCII ? String($0) : "\\\($0)" }.joined()
+        }.joined(separator: " ")
     }
 
     static func writeString(_ string: String, to pasteboard: NSPasteboard = .general) {

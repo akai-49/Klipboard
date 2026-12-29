@@ -1,4 +1,5 @@
-import { NATIVE_HOST, isWebPage, notePayload, detectBrowser, readSelection } from "./note.js";
+import { isWebPage, notePayload, detectBrowser, readSelection } from "./note.js";
+import { saveNote, moveNotesToApp } from "./store.js";
 
 const MENU_ID = "save-to-klipboard";
 
@@ -36,9 +37,10 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       title: tab.title ?? "",
       browser: detectBrowser(),
     });
-    const response = await chrome.runtime.sendNativeMessage(NATIVE_HOST, payload);
+    const response = await saveNote(payload);
     if (response?.ok) {
       await flashBadge(tab.id, "✓", "#16a34a");
+      if (!response.kept) await moveNotesToApp();
     } else {
       await flashBadge(tab.id, "!", "#dc2626");
     }

@@ -21,10 +21,10 @@ test("notePayload trims text and normalizes empty note to null", () => {
   );
 });
 
-test("errorText guides user to Settings → Connect when host is missing", () => {
-  assert.match(errorText({ message: "Specified native messaging host not found." }), /Settings → Connect/);
-  assert.match(errorText({ message: "No such native application com.abhishek.klipboard" }), /Settings → Connect/);
+test("errorText always has something to show", () => {
+  assert.equal(errorText("From the app"), "From the app");
   assert.equal(errorText({ message: "Something else" }), "Something else");
+  assert.equal(errorText(undefined), "Could not save note.");
 });
 
 test("notePayload shortens very long text", () => {

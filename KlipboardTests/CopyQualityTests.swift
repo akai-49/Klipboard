@@ -63,6 +63,37 @@ final class CopyQualityTests: XCTestCase {
         XCTAssertTrue(bold.hasSameContent(as: ClipItem(type: .rtf, text: "Hi", html: Data("<b>Hi</b>".utf8))))
     }
 
+    // MARK: Files
+
+    private func file(_ name: String) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("copy-\(UUID())", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent(name)
+        try Data("x".utf8).write(to: url)
+        return url
+    }
+
+    /// Terminal's Paste needs text; a file alone pastes nothing there.
+    func testCopiedFilesAlsoPasteAsPathsInTerminal() throws {
+        let urls = [try file("my doc (1).pdf"), try file("résumé.txt")]
+        let target = scratchPasteboard()
+        PasteboardWriter.write(ClipItem(type: .file, fileURLStrings: urls.map(\.absoluteString)), to: target)
+
+        let files = target.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
+        XCTAssertEqual(files?.map(\.path), urls.map(\.path), "apps that take files still get them")
+        let folders = urls.map { $0.deletingLastPathComponent().path }
+        XCTAssertEqual(target.string(forType: .string), "\(folders[0])/my\\ doc\\ \\(1\\).pdf \(folders[1])/résumé.txt")
+        XCTAssertEqual(PasteboardMonitor.makeItem(from: target)?.type, .file)
+    }
+
+    func testFileNameWithALineBreakIsNotPastedAsText() throws {
+        let target = scratchPasteboard()
+        let url = try file("a\nrm b")
+        PasteboardWriter.write(ClipItem(type: .file, fileURLStrings: [url.absoluteString]), to: target)
+        XCTAssertNil(target.string(forType: .string), "a line break would run as a command")
+    }
+
     // MARK: Images
 
     func testLargePNGIsKeptAndPastedByteForByte() throws {

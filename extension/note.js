@@ -1,8 +1,5 @@
 export const NATIVE_HOST = "com.abhishek.klipboard";
 
-const CONNECT_ERROR =
-  "Open Klipboard, go to Settings → Connect and turn on browser notes.";
-
 /** Return true only for http and https page URLs. */
 export function isWebPage(url) {
   if (typeof url !== "string") return false;
@@ -31,18 +28,9 @@ export function notePayload({ text, note, url, title, browser }) {
   };
 }
 
-/** Map a native messaging or host error to a user-facing message. */
+/** The message to show for an error or an error reply from the app. */
 export function errorText(error) {
-  const msg = typeof error === "string" ? error : (error?.message ?? "");
-  const lower = msg.toLowerCase();
-  if (
-    lower.includes("native messaging host") ||
-    lower.includes("no such native application") ||
-    lower.includes("forbidden")
-  ) {
-    return CONNECT_ERROR;
-  }
-  return msg || "Could not save note.";
+  return (typeof error === "string" ? error : error?.message) || "Could not save note.";
 }
 
 /** Best-effort browser name from user agent. */

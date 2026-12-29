@@ -141,7 +141,7 @@
           "name": "How do I save notes from a web page?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Add the Klipboard extension to Chrome or Brave and turn on browser notes in Settings, under Connect. Then select text on a page, press ⌥⇧K, type a note and click Save. The note is kept in Klipboard with the page title and link."
+            "text": "Add the Klipboard extension to Firefox, Chrome or Brave and turn on browser notes in Settings, under Connect. Then select text on a page, press ⌥⇧K, type a note and click Save. The note is kept in Klipboard with the page title and link."
           }
         },
         {
@@ -581,7 +581,7 @@
         <div><h3>Is Klipboard private?</h3><p>Yes. Your clipboard stays on your Mac unless you connect an AI app and let it read. That is off until you turn it on, and clipboard history has its own switch. The built-in AI runs on your Mac. Klipboard goes online only to check for updates, and macOS may download a language for Translate.</p></div>
         <div><h3>Does Klipboard save passwords?</h3><p>It skips passwords copied from 1Password, Bitwarden, Apple Keychain and other apps that mark them as private. You can also choose apps to ignore, or pause Klipboard. If you connect an AI app, Klipboard also hides single words and anything that looks like a password or key from it. No filter catches every password, so keep AI access to your history off if you copy sensitive text.</p></div>
         <div><h3>Can Claude or ChatGPT read my notes?</h3><p>Yes, if you allow it. Turn on AI access in Settings, under Connect, then connect the Claude app, Claude Code, Codex or Antigravity and ask about your Klipboard notes. In the ChatGPT app this works in Codex, not in normal chats. The Claude, ChatGPT and Gemini websites can't connect, because your notes stay on your Mac.</p></div>
-        <div><h3>How do I save notes from a web page?</h3><p>Add the Klipboard extension to Chrome or Brave and turn on browser notes in Settings, under Connect. Then select text on a page, press ⌥⇧K, type a note and click Save. The note is kept in Klipboard with the page title and link.</p></div>
+        <div><h3>How do I save notes from a web page?</h3><p>Add the Klipboard extension to Firefox, Chrome or Brave and turn on browser notes in Settings, under Connect. Then select text on a page, press ⌥⇧K, type a note and click Save. The note is kept in Klipboard with the page title and link.</p></div>
         <div><h3>Can I search for text inside screenshots?</h3><p>Yes. Klipboard reads the text in images and screenshots on your Mac, so you can find one by a word in it. You can also right-click an image to copy its text.</p></div>
         <div><h3>How long does Klipboard keep what I copy?</h3><p>It keeps the last 100 items until you change that. In Settings you can pick another number, make it unlimited, or delete old items automatically after some days. Pinned and favorite items always stay.</p></div>
         <div><h3>Which Macs does it work on?</h3><p>Any Mac with macOS 14 Sonoma or later, with Apple silicon or Intel. Translate needs macOS 15. The AI actions and automatic titles need macOS 26, Apple silicon and Apple Intelligence.</p></div>
@@ -618,15 +618,16 @@
         <p>If macOS asks for access to your Desktop folder, allow it so your screenshots can be added to your history.</p>
       </details>
       <details id="browser">
-        <summary>Add the browser extension (Chrome and Brave)</summary>
+        <summary>Add the browser extension (Firefox, Chrome and Brave)</summary>
         <ol>
           <li>In Klipboard, open <strong>Settings &gt; Connect</strong> and turn on <strong>Save notes from browsers</strong>.</li>
-          <li><a href="downloads/klipboard-extension.zip?v=0.7.0" download>Download the extension</a> and open the zip. Move the <strong>Klipboard Extension</strong> folder somewhere you will keep it, such as Documents.</li>
+          <li><strong>Firefox:</strong> <a href="https://addons.mozilla.org/firefox/addon/klipboard/">add Klipboard from Mozilla’s website</a>, then go to the last step.</li>
+          <li><strong>Chrome and Brave:</strong> <a href="downloads/klipboard-extension.zip?v=0.7.1" download>download the extension</a> and open the zip. Move the <strong>Klipboard Extension</strong> folder somewhere you will keep it, such as Documents.</li>
           <li>Open <code>chrome://extensions</code> in Chrome or <code>brave://extensions</code> in Brave, and turn on <strong>Developer mode</strong>.</li>
           <li>Click <strong>Load unpacked</strong> and choose the <strong>Klipboard Extension</strong> folder. Choose the folder itself, not a file inside it.</li>
           <li>Select text on any page, press <kbd>⌥⇧K</kbd>, type a note and click <strong>Save</strong>.</li>
         </ol>
-        <p>Firefox and Safari aren’t supported yet.</p>
+        <p>Without the app, the extension (version 0.7.1 or later) keeps your notes in the browser. When you turn on browser notes in the app, they move there. Firefox needs version 142 or later. Safari isn’t supported yet.</p>
       </details>
       <details id="connect">
         <summary>Connect your AI app</summary>
@@ -657,7 +658,7 @@
             <li>AI actions and automatic titles: macOS 26 or later on Apple silicon, with Apple Intelligence turned on</li>
             <li>Translate: macOS 15 or later</li>
             <li>No accounts or telemetry; goes online only for updates and translation languages</li>
-            <li>Browser notes: Chrome or Brave</li>
+            <li>Browser notes: Firefox 142 or later, Chrome or Brave</li>
             <li>AI access: the Claude app, Claude Code, Codex or Antigravity</li>
           </ul>
       </details>
@@ -678,7 +679,7 @@
         <textarea id="message" name="message" rows="6" maxlength="5000" required aria-describedby="message-hint"></textarea>
         <p class="hint" id="message-hint">For a problem, say what you did and what happened. Leave out passwords and private text.</p>
         <label for="version">Klipboard and macOS version (optional)</label>
-        <input id="version" name="version" maxlength="60" placeholder="0.7.0, macOS 26.1" />
+        <input id="version" name="version" maxlength="60" placeholder="0.7.1, macOS 26.1" />
         <label for="email">Your email, if you want a reply (optional)</label>
         <input id="email" name="email" type="email" maxlength="200" autocomplete="email" />
         <div class="robots" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>

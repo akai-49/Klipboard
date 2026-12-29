@@ -27,7 +27,7 @@
         ></textarea>
 
         <div class="actions">
-          <span class="hint">⌘↩ to save</span>
+          <span id="save-hint" class="hint">⌘↩ to save</span>
           <button id="save-btn" type="submit" class="save-btn">Save</button>
         </div>
       </form>
@@ -36,6 +36,8 @@
         <h2 class="earlier-heading">Earlier on this page</h2>
         <ul id="earlier-list" class="earlier-list"></ul>
       </section>
+
+      <button id="all-notes" type="button" class="link-btn" hidden></button>
     </main>
 
     <script type="module" src="popup.js"></script>
