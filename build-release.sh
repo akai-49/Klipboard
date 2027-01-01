@@ -188,13 +188,12 @@ rm -rf "${DMG_TMP}"
 mkdir -p "${DMG_TMP}"
 cp -R "${APP_BUNDLE}" "${DMG_TMP}/"
 ln -s /Applications "${DMG_TMP}/Applications"
+# The install window: background picture, icon positions and size. See scripts/dmg/update.sh.
+cp scripts/dmg/background.tiff "${DMG_TMP}/.background.tiff"
+cp scripts/dmg/DS_Store "${DMG_TMP}/.DS_Store"
 
-if hdiutil create -volname "${APP_NAME}" -srcfolder "${DMG_TMP}" -ov -format UDZO "${DMG_PATH}" >/dev/null 2>&1; then
-  rm -rf "${DMG_TMP}"
-else
-  rm -rf "${DMG_TMP}"
-  python3 scripts/build_dmg.py "${APP_BUNDLE}" "${DMG_PATH}" "${APP_NAME}"
-fi
+hdiutil create -volname "${APP_NAME}" -srcfolder "${DMG_TMP}" -ov -format UDZO "${DMG_PATH}" >/dev/null
+rm -rf "${DMG_TMP}"
 
 echo "==> Done!"
 echo "    App: ${APP_BUNDLE}"

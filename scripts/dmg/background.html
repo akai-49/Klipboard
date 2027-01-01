@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- Source of background.tiff, the picture behind the icons in the install window.
+     The icons sit at (185, 232) and (475, 232), 112 points wide. Run update.sh after a change. -->
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { position: relative; width: 660px; height: 500px; overflow: hidden; background: #2b7463; color: #1c1a17; font: 500 16px/1.35 "Zilla Slab"; -webkit-font-smoothing: antialiased; }
+  .board { position: absolute; inset: 40px 22px -40px; background: linear-gradient(100deg, #a9713f, #8d5a2f); border-radius: 20px; box-shadow: 0 10px 30px rgba(8, 40, 32, .45), inset 0 1px 0 #c58f5d; }
+  .paper { position: absolute; inset: 72px 44px -40px; background: #fff; box-shadow: 0 2px 6px rgba(50, 24, 4, .4); }
+  .clip { position: absolute; left: 50%; top: 4px; width: 172px; transform: translateX(-50%); }
+  h1 { position: absolute; top: 104px; width: 100%; text-align: center; font-size: 30px; line-height: 1.1; letter-spacing: -.01em; }
+  .arrow { position: absolute; left: 262px; top: 200px; width: 136px; }
+  .note { position: absolute; left: 74px; right: 74px; top: 350px; padding: 13px 20px 14px; text-align: center; background: #ffe98a; }
+</style>
+<div class="board"></div>
+<div class="paper"></div>
+<svg class="clip" viewBox="0 0 360 170">
+  <path d="M130 74V52a50 44 0 0 1 100 0v22" fill="none" stroke="#8b949c" stroke-width="17"/>
+  <path d="M130 74V52a50 44 0 0 1 100 0v22" fill="none" stroke="#d9dfe4" stroke-width="6"/>
+  <path d="M78 74h204c14 0 22 8 26 22l14 50c3 12-4 20-16 20H54c-12 0-19-8-16-20l14-50c4-14 12-22 26-22z" fill="#c3cad0"/>
+  <path d="M78 74h204c14 0 22 8 26 22l2 8H50l2-8c4-14 12-22 26-22z" fill="#e9edf0"/>
+  <path d="M40 140h280l2 6c3 12-4 20-16 20H54c-12 0-19-8-16-20z" fill="#98a1a9"/>
+  <circle cx="86" cy="120" r="9" fill="#7c858d"/><circle cx="274" cy="120" r="9" fill="#7c858d"/>
+</svg>
+<h1>Drag Klipboard to Applications</h1>
+<svg class="arrow" viewBox="0 0 136 60" fill="none" stroke="#1238a8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 36C38 14 84 12 124 30"/><path d="M104 12l21 18-25 13"/>
+</svg>
+<p class="note"><strong>If macOS says “Klipboard” Not Opened:</strong> click Done, then go to<br>System Settings &gt; Privacy &amp; Security and click Open Anyway.</p>
