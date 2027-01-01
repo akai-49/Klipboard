@@ -33,8 +33,8 @@ APP_BUNDLE="${APP_BUNDLE:-${ROOT_DIR}/${APP_NAME}.app}"
 DMG_PATH="${DIST_DIR}/${APP_NAME}-${VERSION}.dmg"
 ZIP_PATH="${DIST_DIR}/${APP_NAME}-${VERSION}.zip"
 
-SPARKLE_VERSION="2.10.1"
-SPARKLE_SHA256="1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27"
+SPARKLE_VERSION="2.11.2"
+SPARKLE_SHA256="5bf1bedbee125ed4de7fa2499969976ba5bd8e2a5bd0c2e3a6ad8757178ac528"
 SPARKLE_DIR="$(pwd)/.build/sparkle-${SPARKLE_VERSION}"
 SPARKLE_TAR="${SPARKLE_DIR}/Sparkle-${SPARKLE_VERSION}.tar.xz"
 
@@ -166,16 +166,17 @@ if [ "${SIGN_IDENTITY}" != "-" ]; then
     SPARKLE_REQ_ARGS=(-r="designated => certificate leaf = H\"${CERT_HASH}\"")
 fi
 
+# The hardened runtime stops other programs from loading their code into Klipboard and using its permissions.
 echo "==> Code-signing Sparkle nested components..."
 SPARKLE_FW="${APP_BUNDLE}/Contents/Frameworks/Sparkle.framework"
-codesign --force --sign "${SIGN_IDENTITY}" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${SPARKLE_REQ_ARGS[@]+"${SPARKLE_REQ_ARGS[@]}"} "${SPARKLE_FW}/Versions/B/XPCServices/Installer.xpc"
-codesign --force --sign "${SIGN_IDENTITY}" --preserve-metadata=entitlements ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${SPARKLE_REQ_ARGS[@]+"${SPARKLE_REQ_ARGS[@]}"} "${SPARKLE_FW}/Versions/B/XPCServices/Downloader.xpc"
-codesign --force --sign "${SIGN_IDENTITY}" --preserve-metadata=entitlements ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${SPARKLE_REQ_ARGS[@]+"${SPARKLE_REQ_ARGS[@]}"} "${SPARKLE_FW}/Versions/B/Autoupdate"
-codesign --force --sign "${SIGN_IDENTITY}" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${SPARKLE_REQ_ARGS[@]+"${SPARKLE_REQ_ARGS[@]}"} "${SPARKLE_FW}/Versions/B/Updater.app"
-codesign --force --sign "${SIGN_IDENTITY}" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${SPARKLE_REQ_ARGS[@]+"${SPARKLE_REQ_ARGS[@]}"} "${SPARKLE_FW}"
+codesign --force --options runtime --sign "${SIGN_IDENTITY}" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${SPARKLE_REQ_ARGS[@]+"${SPARKLE_REQ_ARGS[@]}"} "${SPARKLE_FW}/Versions/B/XPCServices/Installer.xpc"
+codesign --force --options runtime --sign "${SIGN_IDENTITY}" --preserve-metadata=entitlements ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${SPARKLE_REQ_ARGS[@]+"${SPARKLE_REQ_ARGS[@]}"} "${SPARKLE_FW}/Versions/B/XPCServices/Downloader.xpc"
+codesign --force --options runtime --sign "${SIGN_IDENTITY}" --preserve-metadata=entitlements ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${SPARKLE_REQ_ARGS[@]+"${SPARKLE_REQ_ARGS[@]}"} "${SPARKLE_FW}/Versions/B/Autoupdate"
+codesign --force --options runtime --sign "${SIGN_IDENTITY}" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${SPARKLE_REQ_ARGS[@]+"${SPARKLE_REQ_ARGS[@]}"} "${SPARKLE_FW}/Versions/B/Updater.app"
+codesign --force --options runtime --sign "${SIGN_IDENTITY}" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${SPARKLE_REQ_ARGS[@]+"${SPARKLE_REQ_ARGS[@]}"} "${SPARKLE_FW}"
 
 echo "==> Code-signing ${APP_NAME}.app..."
-codesign --force --sign "${SIGN_IDENTITY}" --identifier "${BUNDLE_ID}" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${REQ_ARGS[@]+"${REQ_ARGS[@]}"} --entitlements Klipboard/Resources/Klipboard.entitlements "${APP_BUNDLE}"
+codesign --force --options runtime --sign "${SIGN_IDENTITY}" --identifier "${BUNDLE_ID}" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} ${REQ_ARGS[@]+"${REQ_ARGS[@]}"} --entitlements Klipboard/Resources/Klipboard.entitlements "${APP_BUNDLE}"
 codesign --verify --strict "${APP_BUNDLE}"
 touch "${APP_BUNDLE}"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "${APP_BUNDLE}" 2>/dev/null || true

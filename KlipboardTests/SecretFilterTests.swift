@@ -73,6 +73,40 @@ final class SecretFilterTests: XCTestCase {
         XCTAssertTrue(SecretFilter.canShare(note))
     }
 
+    func testSecretsInCommandsAndAddressesAreHidden() {
+        for text in [
+            "use redis://:hunterlong@cache.example.com for cache", "connect with mongodb+srv://bob:hunterlong@c0.example.net/test please",
+            "mail goes to smtp://bob:hunterlong@mail.example.com today ok", "PGPASSWORD=hunterlong psql -h db app",
+            "run with DBPASSWORD=hunterlong in the env", "set mypassword=hunterlong in the file", "export GITHUBTOKEN=hunterlong before it runs",
+            "mysql --user root --password hunterlong app", "deploy --token hunterlong --force now", "curl -u admin:hunterlong https://api.example.com/v1",
+            "curl --user 'admin:hunterlong' https://api.example.com/v1", "mysql -u root -phunterlong app now",
+            "sshpass -p hunterlong ssh bob@example.com now", "machine example.com login bob password hunterlong",
+        ] {
+            XCTAssertFalse(shared(text), text)
+        }
+    }
+
+    func testMoreKnownKeysAreHidden() {
+        for key in [
+            "S" + "G." + String(repeating: "abCD", count: 5) + "." + String(repeating: "efGH", count: 10),
+            "AGE-SECRET" + "-KEY-1" + String(repeating: "Q", count: 40),
+            "123456789" + ":AA" + String(repeating: "bcDE", count: 8),
+            "wJalrXUtnFEMI/K7MDENG" + "/bPxRfiCYEXAMPLEKEY",
+        ] {
+            XCTAssertFalse(shared("here is the key \(key) for it"), key)
+        }
+    }
+
+    func testOrdinaryCommandsAndAddressesAreShared() {
+        for text in [
+            "git clone git@github.com:someone/project.git now", "open http://localhost:3000/users/@bob in the browser",
+            "now clone ssh://git@example.com:22/project.git over here", "sort -u names.txt and save it", "run mysql --port 3306 on the server",
+            "She forgot her password yesterday", "read docs/Guides/Getting-Started/Installation.md first", "the ratio is 3:4 at home",
+        ] {
+            XCTAssertTrue(shared(text), text)
+        }
+    }
+
     func testOrdinaryTextWithNumbersIsShared() {
         for text in [
             "Write to bob42@example.com about the invoice for December", "The new iPhone17 costs more than the old one did",

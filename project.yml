@@ -6,7 +6,7 @@ options:
 packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
-    exactVersion: 2.10.1
+    exactVersion: 2.11.2
 targets:
   Klipboard:
     type: application
@@ -18,8 +18,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.abhishek.Klipboard
-        MARKETING_VERSION: "0.7.2"
-        CURRENT_PROJECT_VERSION: "11"
+        MARKETING_VERSION: "0.7.3"
+        CURRENT_PROJECT_VERSION: "12"
         SWIFT_VERSION: "5.0"
         ENABLE_HARDENED_RUNTIME: true
         CODE_SIGN_STYLE: Automatic
@@ -38,6 +38,8 @@ targets:
       path: Klipboard/Resources/Klipboard.entitlements
       properties:
         com.apple.security.app-sandbox: false
+        # Sparkle has no Apple team ID, so the hardened runtime would refuse to load it.
+        com.apple.security.cs.disable-library-validation: true
   KlipboardTests:
     type: bundle.unit-test
     platform: macOS

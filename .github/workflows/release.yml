@@ -165,16 +165,13 @@ jobs:
 
       - name: Publish DMG and Appcast to GitHub Releases
         if: steps.check_tag.outputs.publish == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: Klipboard v${{ steps.version.outputs.version }}
-          files: |
-            dist/Klipboard-${{ steps.version.outputs.version }}.dmg
-            dist/Klipboard.dmg
-            dist/appcast.xml
-          generate_release_notes: true
-          make_latest: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v${VERSION}" \
+            "dist/Klipboard-${VERSION}.dmg" dist/Klipboard.dmg dist/appcast.xml \
+            --target "${GITHUB_SHA}" --title "Klipboard v${VERSION}" --generate-notes --latest
 
       - name: Update Homebrew Tap
         if: steps.check_tag.outputs.publish == 'true'

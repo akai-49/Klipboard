@@ -43,7 +43,7 @@ body:
     attributes:
       label: Klipboard version
       description: In Finder, select Klipboard in Applications and press Command + I.
-      placeholder: 0.7.2
+      placeholder: 0.7.3
     validations:
       required: true
   - type: input
