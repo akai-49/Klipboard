@@ -271,8 +271,9 @@
     .checklist label {
       position: relative;
       display: grid;
-      grid-template-columns: 34px 1fr 1fr;
+      grid-template-columns: 34px 1fr;
       align-items: center;
+      align-content: center;
       gap: 0 18px;
       min-height: 66px;
       padding: 8px 0;
@@ -286,8 +287,10 @@
     .checklist rect { stroke: var(--ink); stroke-width: 2.4; }
     .checklist path { stroke: var(--pen); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
     .checklist input:focus-visible + svg { outline: 3px solid var(--pen); outline-offset: 2px; }
-    .answer { font: 400 21px/1.3 var(--hand); color: var(--pen); visibility: hidden; }
-    .checklist input:checked + svg path, .checklist input:checked ~ .answer { visibility: visible; }
+    .answer { font: 400 21px/1.3 var(--hand); color: var(--pen); grid-column: 2; display: none; }
+    .checklist input:checked + svg { grid-row: 1 / 3; }
+    .checklist input:checked + svg path { visibility: visible; }
+    .checklist input:checked ~ .answer { display: block; }
     .total { margin-top: 24px; font: 700 25px/1.3 var(--hand); color: var(--red); }
 
     /* A photo held down with two pieces of tape */
@@ -379,12 +382,18 @@
       .checklist h2 { margin-top: 0; }
     }
 
-    /* Narrow checklist: the pen notes go under their line */
-    @media (max-width: 640px), (min-width: 1000px) and (max-width: 1499px) {
-      .checklist label { grid-template-columns: 34px 1fr; }
-      .checklist svg { grid-row: 1 / 3; }
-      .answer { grid-column: 2; }
-      .checklist input:not(:checked) ~ .answer { display: none; }
+    /* Only very wide screens have room for the pen notes beside their line */
+    @media (min-width: 1700px) {
+      .checklist label { grid-template-columns: 34px 340px 1fr; }
+      .checklist input:checked + svg { grid-row: 1; }
+      .answer { grid-column: 3; }
+    }
+
+    /* Phones: the name gets its own line, so the menu fits on one */
+    @media (max-width: 560px) {
+      .checklist label { gap: 0 12px; font-size: clamp(16px, 4.5vw, 21px); }
+      .top .brand { flex: 1 0 100%; }
+      .top a:not(.brand) { font-size: clamp(16px, 5vw, 19px); }
     }
 
     @media (max-width: 640px) {
@@ -797,30 +806,21 @@
       link.addEventListener('click', function() {
         try {
           if (!localStorage.getItem('downloaded')) localStorage.setItem('downloaded', 'yes');
-          else if (uncounted) link.href = uncounted.browser_download_url;
+          else if (uncounted) link.href = uncounted;
         } catch (error) {} // Without storage, every download counts.
       });
     });
 
     // Live numbers from GitHub. If it can't be reached, they stay hidden.
     (async function() {
-      var api = 'https://api.github.com/repos/akai-49/Klipboard';
-      var get = async function(url) {
-        var response = await fetch(url);
-        if (!response.ok) throw new Error(response.status);
-        return response.json();
-      };
       var count = function(n, word) { return n.toLocaleString('en') + ' ' + word + (n === 1 ? '' : 's'); };
       try {
-        // Klipboard.dmg is what people download; app updates and Homebrew use the files with a version in the name.
-        // Only the newest 100 releases are counted.
-        var [repo, releases] = await Promise.all([get(api), get(api + '/releases?per_page=100')]);
-        uncounted = releases[0].assets.find(function(a) { return /^Klipboard-.*\.dmg$/.test(a.name); });
-        var downloads = releases.flatMap(function(r) { return r.assets; })
-          .filter(function(a) { return a.name === 'Klipboard.dmg'; })
-          .reduce(function(sum, a) { return sum + a.download_count; }, 0);
-        document.getElementById('downloads').textContent = count(downloads, 'download');
-        document.getElementById('stars').textContent = count(repo.stargazers_count, 'star');
+        var response = await fetch('/api/stats');
+        if (!response.ok) return;
+        var stats = await response.json();
+        uncounted = stats.uncounted;
+        document.getElementById('downloads').textContent = count(stats.downloads, 'download');
+        document.getElementById('stars').textContent = count(stats.stars, 'star');
         document.getElementById('stats').removeAttribute('data-empty');
       } catch (error) {}
     })();
