@@ -82,7 +82,7 @@ Turn on **Paste Stack** from the menu bar, copy several things, then press **`�
 - **Your clipboard stays on your Mac unless you connect an AI app and let it read.** It is kept in `~/Library/Application Support/Klipboard/`. No accounts or telemetry. Klipboard goes online only to check for updates, and macOS may download a language for Translate.
 
 ### Always there, barely noticeable
-Starts at login, stays out of the Dock, updates automatically in the background, and keeps your history across restarts. Uses about 40 MB of memory and close to 0% CPU while idle.
+Starts at login, stays out of the Dock, tells you when there is an update, and keeps your history across restarts. Uses about 40 MB of memory and close to 0% CPU while idle.
 
 ### Nothing hardcoded
 Every limit and shortcut is in **Settings** (menu-bar icon → **Settings** or `⌘,`):
@@ -98,7 +98,7 @@ Every limit and shortcut is in **Settings** (menu-bar icon → **Settings** or `
 
 ## Installation
 
-Updates install automatically after this version via Sparkle.
+Klipboard tells you when there is a new version, and one click installs it. To install updates without asking, turn that on in **Settings → General**.
 
 ### Option 1: Homebrew Cask
 

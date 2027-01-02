@@ -600,7 +600,7 @@
           <p><strong>Cost:</strong> free and open source. No account.</p>
           <p><strong>Where your history is kept:</strong> on your Mac. It goes online just for updates and translation languages, and only AI apps you connect can read from it.</p>
           <p><strong>Needs:</strong> macOS 14 or later. AI actions need macOS 26, Apple silicon and Apple Intelligence. Translate needs macOS 15.</p>
-          <p><strong>Updates:</strong> they install by themselves.</p>
+          <p><strong>Updates:</strong> Klipboard tells you when there is a new version, and one click installs it. You can also let it install them by itself in Settings.</p>
         </div>
       </div>
       <div>
@@ -789,10 +789,11 @@
       };
       var count = function(n, word) { return n.toLocaleString('en') + ' ' + word + (n === 1 ? '' : 's'); };
       try {
+        // Klipboard.dmg is what people download; app updates and Homebrew use the files with a version in the name.
         // Only the newest 100 releases are counted.
         var [repo, releases] = await Promise.all([get(api), get(api + '/releases?per_page=100')]);
         var downloads = releases.flatMap(function(r) { return r.assets; })
-          .filter(function(a) { return a.name.endsWith('.dmg'); })
+          .filter(function(a) { return a.name === 'Klipboard.dmg'; })
           .reduce(function(sum, a) { return sum + a.download_count; }, 0);
         document.getElementById('downloads').textContent = count(downloads, 'download');
         document.getElementById('stars').textContent = count(repo.stargazers_count, 'star');
