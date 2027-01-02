@@ -779,6 +779,17 @@
       button.disabled = false;
     });
 
+    // Counts each browser once: a repeat download gets the same file under its other name, which isn't counted.
+    var uncounted;
+    document.querySelectorAll('a[href$="/Klipboard.dmg"]').forEach(function(link) {
+      link.addEventListener('click', function() {
+        try {
+          if (!localStorage.getItem('downloaded')) localStorage.setItem('downloaded', 'yes');
+          else if (uncounted) link.href = uncounted.browser_download_url;
+        } catch (error) {} // Without storage, every download counts.
+      });
+    });
+
     // Live numbers from GitHub. If it can't be reached, they stay hidden.
     (async function() {
       var api = 'https://api.github.com/repos/akai-49/Klipboard';
@@ -792,6 +803,7 @@
         // Klipboard.dmg is what people download; app updates and Homebrew use the files with a version in the name.
         // Only the newest 100 releases are counted.
         var [repo, releases] = await Promise.all([get(api), get(api + '/releases?per_page=100')]);
+        uncounted = releases[0].assets.find(function(a) { return /^Klipboard-.*\.dmg$/.test(a.name); });
         var downloads = releases.flatMap(function(r) { return r.assets; })
           .filter(function(a) { return a.name === 'Klipboard.dmg'; })
           .reduce(function(sum, a) { return sum + a.download_count; }, 0);
